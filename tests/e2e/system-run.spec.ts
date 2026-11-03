@@ -47,4 +47,12 @@ test.describe('System Run', () => {
     await expect(page.getByRole('button', { name: 'Play system run', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
+
+  test('exposes a printable résumé route', async ({ page }) => {
+    await page.goto('/resume');
+
+    await expect(page.getByRole('heading', { name: /Custom ROM maintainer/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'print / save PDF ↗' })).toBeVisible();
+    await expect(page.getByText('Project Aerodactyl', { exact: true })).toBeVisible();
+  });
 });

@@ -189,7 +189,7 @@ export default function InteractiveSystems() {
           <span>TWISTEDVIS / SYSTEM RUN</span>
           <span className={`device-live device-live-${playerState}`}><i /> {playerState}</span>
         </div>
-        <div className="device-screen">
+        <div className="device-screen" aria-describedby="system-run-instruction">
           <svg className="trace-map" viewBox="0 0 528 500" fill="none" role="presentation">
             <polyline className="trace-path trace-path-route" points={stagePositions.map(({ x, y }) => `${x},${y}`).join(' ')} />
             <line className="trace-path trace-path-rail" x1="264" y1="20" x2="264" y2="480" />
@@ -198,6 +198,7 @@ export default function InteractiveSystems() {
             ))}
             <circle className="trace-pulse" cx={activePosition.x} cy={activePosition.y} r="18" />
           </svg>
+          <p className="device-instruction" id="system-run-instruction">select a layer to inspect ↘</p>
           <div className="device-readout">
             <span>{activeStage.label}</span>
             <strong>{activeStage.summary}</strong>

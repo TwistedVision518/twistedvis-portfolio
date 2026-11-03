@@ -1,0 +1,181 @@
+---
+const projects = [
+  {
+    title: 'Project Aerodactyl',
+    type: 'Release infrastructure',
+    description: 'Interactive release hub for custom ROM builds targeting the Nothing Phone (2a) and 2a Plus.',
+    stack: 'React · TypeScript · Vite · Netlify',
+    source: 'https://github.com/TwistedVision518/project-aerodactyl',
+    live: 'https://project-aerodactyl.netlify.app',
+  },
+  {
+    title: 'Aerodactyl bring-up',
+    type: 'Custom ROM / device trees',
+    description: 'Device, vendor, kernel, and framework work for the Nothing Phone (2a) family, including powerhint, charging, UDFPS, haptics, and display behavior.',
+    stack: 'AOSP · C++ · Java · Kotlin · Make',
+    source: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl',
+    live: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl-kernel',
+  },
+  {
+    title: 'L.I.E.S.',
+    type: 'Security tooling',
+    description: 'Real-time network traffic analyzer and threat detection system with packet inspection, indicators, connection mapping, and PCAP export.',
+    stack: 'React · Flask · Socket.IO · Scapy',
+    source: 'https://github.com/TwistedVision518/L.I.E.S',
+    live: 'https://github.com/TwistedVision518/L.I.E.S#readme',
+  },
+  {
+    title: 'Zenny',
+    type: 'AI application',
+    description: 'AI recipe assistant covering pantry awareness, meal planning, nutrition, budgets, and substitutions.',
+    stack: 'Next.js · React · TypeScript · Flask',
+    source: 'https://github.com/TwistedVision518/Zenny',
+    live: 'https://twistedzenny.netlify.app',
+  },
+  {
+    title: 'Odysee',
+    type: 'Linux systems',
+    description: 'Automated Arch Linux install flow covering desktop, network, audio, Bluetooth, printer, and application setup.',
+    stack: 'Shell · Arch Linux · KDE',
+    source: 'https://github.com/TwistedVision518/Odysee',
+    live: 'https://github.com/TwistedVision518/Odysee#readme',
+  },
+  {
+    title: 'TradingBot',
+    type: 'CLI / API integration',
+    description: 'Zero-dependency Binance Futures Testnet CLI with strict validation, order support, request logging, and graceful API errors.',
+    stack: 'Python · REST · HMAC SHA256',
+    source: 'https://github.com/TwistedVision518/TradingBot',
+    live: 'https://github.com/TwistedVision518/TradingBot#readme',
+  },
+];
+
+const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kernel bring-up', 'Linux systems', 'Cybersecurity', 'C / C++ / Java', 'Kotlin / Python', 'TypeScript / React', 'Shell scripting', 'Git & GitHub', 'Netlify'];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Résumé for Pranav Praveen / TwistedVis: custom ROM maintenance, Linux systems, and cybersecurity tooling." />
+    <link rel="canonical" href="https://twistedvis-portfolio.netlify.app/resume" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400,500&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Résumé / Pranav Praveen</title>
+  </head>
+  <body>
+    <main class="resume-page">
+      <header class="resume-header">
+        <a class="back-link" href="/">← back to twistedvis</a>
+        <button type="button" onclick="window.print()">print / save PDF ↗</button>
+      </header>
+
+      <section class="resume-intro" aria-labelledby="resume-title">
+        <p class="eyebrow">Pranav Praveen / TwistedVis</p>
+        <h1 id="resume-title">Custom ROM maintainer<br /><em>and systems builder.</em></h1>
+        <p class="summary">I work close to the machine across Android platform code, Linux systems, security tooling, and the interfaces that make technical work usable.</p>
+        <div class="contact-line"><a href="mailto:pranavpraveen0@gmail.com">pranavpraveen0@gmail.com</a><a href="https://github.com/TwistedVision518">github.com/TwistedVision518</a><span>Bengaluru → Pune</span></div>
+      </section>
+
+      <section class="resume-section" aria-labelledby="focus-title">
+        <div class="section-label">01 / focus</div>
+        <div>
+          <h2 id="focus-title">Close to the metal,<br /><span>clear to the person.</span></h2>
+          <p>Current work centers on custom ROM maintenance for the Nothing Phone (2a) and 2a Plus, with a wider practice spanning AOSP, Linux automation, cybersecurity, and release infrastructure.</p>
+        </div>
+      </section>
+
+      <section class="resume-section" aria-labelledby="projects-title">
+        <div class="section-label">02 / selected work</div>
+        <div>
+          <h2 id="projects-title">Things I’ve<br /><span>built and maintained.</span></h2>
+          <div class="resume-projects">
+            {projects.map((project) => (
+              <article class="resume-project">
+                <div><p class="project-type">{project.type}</p><h3>{project.title}</h3></div>
+                <div><p>{project.description}</p><p class="project-stack">{project.stack}</p><div class="project-links"><a href={project.source}>source ↗</a><a href={project.live}>{project.live.includes('netlify') ? 'live ↗' : 'notes ↗'}</a></div></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="resume-section" aria-labelledby="education-title">
+        <div class="section-label">03 / education</div>
+        <div>
+          <h2 id="education-title">Learning the<br /><span>whole machine.</span></h2>
+          <div class="education-entry"><strong>Symbiosis International University / SICSR</strong><span>BCA · Cyber Security · 2023—2026</span></div>
+          <div class="education-entry"><strong>Delhi Public School Bangalore East</strong><span>Schooling</span></div>
+        </div>
+      </section>
+
+      <section class="resume-section" aria-labelledby="skills-title">
+        <div class="section-label">04 / toolkit</div>
+        <div>
+          <h2 id="skills-title">Tools for the<br /><span>whole machine.</span></h2>
+          <div class="skills">{skills.map((skill) => <span>{skill}</span>)}</div>
+        </div>
+      </section>
+
+      <footer class="resume-footer"><span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis</span><a href="mailto:pranavpraveen0@gmail.com">contact ↗</a></footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(html) { background: #0b0e17; }
+  :global(body) { margin: 0; color: #f4f8ff; background: #0b0e17; font-family: 'General Sans', sans-serif; }
+  :global(a) { color: inherit; text-decoration: none; }
+  :global(button) { color: inherit; font: inherit; }
+  .resume-page { width: min(100% - 3rem, 1120px); margin: 0 auto; }
+  .resume-header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid rgba(174,190,255,.22); font: .65rem 'JetBrains Mono', monospace; text-transform: uppercase; }
+  .back-link { color: #aebeff; }
+  .resume-header button { padding: .65rem .8rem; border: 1px solid #aebeff; color: #0b0e17; background: #aebeff; cursor: pointer; font-size: .62rem; text-transform: uppercase; }
+  .resume-intro { padding: clamp(5rem, 12vw, 9rem) 0 clamp(5rem, 10vw, 8rem); border-bottom: 1px solid rgba(174,190,255,.22); }
+  .eyebrow, .section-label, .project-type, .project-stack, .contact-line, .project-links, .resume-footer { font-family: 'JetBrains Mono', monospace; }
+  .eyebrow, .section-label { color: #aebeff; font-size: .65rem; letter-spacing: .04em; text-transform: uppercase; }
+  h1, h2, h3 { margin: 0; font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; letter-spacing: -.065em; }
+  h1 { max-width: 12ch; margin: 1.2rem 0 2rem; font-size: clamp(3.5rem, 8vw, 7.5rem); line-height: .86; }
+  h1 em { color: #aebeff; font-style: normal; }
+  .summary { max-width: 40rem; color: #d5ddf0; font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
+  .contact-line { display: flex; flex-wrap: wrap; gap: 1.3rem; margin-top: 2.5rem; color: #aeb8cc; font-size: .62rem; }
+  .contact-line a { color: #f4f8ff; border-bottom: 1px solid rgba(174,190,255,.4); }
+  .resume-section { display: grid; grid-template-columns: .8fr 2.2fr; gap: 8%; padding: clamp(5rem, 10vw, 9rem) 0; border-bottom: 1px solid rgba(174,190,255,.22); }
+  h2 { margin-bottom: 2rem; font-size: clamp(3rem, 6vw, 6rem); line-height: .88; }
+  h2 span { color: #aeb8cc; }
+  .resume-section > div:last-child > p { max-width: 42rem; color: #d5ddf0; font-size: 1.05rem; line-height: 1.6; }
+  .resume-project { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem; padding: 1.7rem 0; border-top: 1px solid rgba(174,190,255,.22); }
+  .project-type { margin: .15rem 0 .7rem; color: #aebeff; font-size: .58rem; text-transform: uppercase; }
+  h3 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: .9; }
+  .resume-project p { margin: 0 0 .8rem; color: #d5ddf0; line-height: 1.5; }
+  .resume-project .project-stack { color: #aeb8cc; font-size: .62rem; }
+  .project-links { display: flex; gap: 1rem; font-size: .62rem; }
+  .project-links a { color: #aebeff; border-bottom: 1px solid rgba(174,190,255,.4); }
+  .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid rgba(174,190,255,.22); color: #d5ddf0; font-size: .8rem; }
+  .education-entry strong { color: #f4f8ff; font: 500 .72rem 'JetBrains Mono', monospace; }
+  .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .skills span { padding: .7rem .75rem; border: 1px solid rgba(174,190,255,.22); color: #d5ddf0; font: .64rem 'JetBrains Mono', monospace; }
+  .resume-footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0 2rem; color: #aeb8cc; font-size: .58rem; text-transform: uppercase; }
+  .resume-footer a { color: #aebeff; }
+  @media (max-width: 700px) {
+    .resume-page { width: min(100% - 2rem, 1120px); }
+    .resume-section { grid-template-columns: 1fr; gap: 2rem; }
+    .resume-project { grid-template-columns: 1fr; gap: .8rem; }
+    .education-entry { flex-direction: column; gap: .4rem; }
+  }
+  @media print {
+    :global(html), :global(body) { color: #111; background: #fff; }
+    .resume-page { width: 100%; }
+    .resume-header button, .back-link { display: none; }
+    .resume-header { justify-content: flex-end; padding: 0 0 1rem; }
+    .resume-intro { padding: 2rem 0; }
+    .resume-section { padding: 2rem 0; break-inside: avoid; }
+    h1 em, .eyebrow, .section-label, .project-type, .project-links a, .resume-footer a { color: #243a9d; }
+    h2 span, .summary, .resume-section > div:last-child > p, .resume-project p, .education-entry, .skills span, .contact-line, .resume-footer { color: #333; }
+    .resume-project, .education-entry { border-color: #bbb; }
+  }
+</style>

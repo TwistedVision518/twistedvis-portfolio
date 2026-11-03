@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B0E17"/>
+  <path d="M0 520H1200M0 440H1200M0 360H1200M0 280H1200M0 200H1200M160 0V630M320 0V630M480 0V630M640 0V630M800 0V630M960 0V630" stroke="#AEBEFF" stroke-opacity="0.08"/>
+  <path d="M70 505L225 390L390 440L555 220L720 300L900 155L1120 205" stroke="#AEBEFF" stroke-width="3" stroke-dasharray="16 12"/>
+  <circle cx="225" cy="390" r="9" fill="#0B0E17" stroke="#F0B95C" stroke-width="4"/>
+  <circle cx="555" cy="220" r="12" fill="#F4F8FF" stroke="#AEBEFF" stroke-width="4"/>
+  <circle cx="900" cy="155" r="9" fill="#0B0E17" stroke="#7BD7B2" stroke-width="4"/>
+  <text x="70" y="100" fill="#AEBEFF" font-family="monospace" font-size="20" letter-spacing="4">TWISTEDVIS / SYSTEMS WITH PERSONALITY</text>
+  <text x="70" y="285" fill="#F4F8FF" font-family="Arial, sans-serif" font-size="98" font-weight="700" letter-spacing="-6">STUBBORN</text>
+  <text x="70" y="390" fill="#AEBEFF" font-family="Arial, sans-serif" font-size="98" font-weight="700" letter-spacing="-6">SYSTEMS.</text>
+  <text x="72" y="560" fill="#AEB8CC" font-family="monospace" font-size="18" letter-spacing="2">PRANAV PRAVEEN / CUSTOM ROMS · LINUX · SECURITY</text>
+</svg>
