@@ -442,7 +442,8 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--glass-border);
     border-block-start: 2px solid var(--paper);
     border-radius: var(--radius-md);
-    background: var(--glass-card);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
   }
 
@@ -553,6 +554,7 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
     background: var(--glass-dark);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     color: var(--surface);
   }
@@ -662,7 +664,8 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--glass-border);
     border-block-start: 2px solid var(--module-tone);
     border-radius: var(--radius-md);
-    background: var(--glass-card);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     transition: border-color .25s, background-color .25s;
   }
