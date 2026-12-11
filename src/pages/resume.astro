@@ -17,7 +17,7 @@ const projects = [
   {
     title: 'Aerodactyl bring-up',
     type: 'Custom ROM / device trees',
-    description: 'Device, vendor, kernel, and framework work for the Nothing Phone (2a) family, including powerhint, charging, UDFPS, haptics, and display behavior.',
+    description: 'Device, vendor, kernel, and framework work for the Nothing Phone (2a) family (powerhint, charging, UDFPS, haptics, display), supporting 2,000+ users and mentoring new Android contributors.',
     stack: 'AOSP · C++ · Java · Kotlin · Make',
     source: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl',
     live: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl-kernel',
@@ -56,7 +56,34 @@ const projects = [
   },
 ];
 
-const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kernel bring-up', 'Linux systems', 'Cybersecurity', 'C / C++ / Java', 'Kotlin / Python', 'TypeScript / React', 'Shell scripting', 'Git & GitHub', 'Netlify'];
+const skills = [
+  'Android ROM & kernel dev',
+  'AOSP & device trees',
+  'Linux system admin',
+  'Arch Linux & Hyprland',
+  'Kernel debugging',
+  'Cybersecurity',
+  'C / C++ / Java',
+  'Kotlin / Python',
+  'TypeScript / React',
+  'SQL databases',
+  'Bash / shell scripting',
+  'Git, GitHub & Netlify',
+];
+
+const certifications = [
+  { name: 'Linux / Unix', issuer: 'Coursera & Linux Foundation' },
+  { name: 'Network Administration', issuer: 'Coursera' },
+  { name: 'Fundamentals of Python', issuer: 'Coursera' },
+  { name: 'HTML & CSS', issuer: 'Code With Mosh / Coursera' },
+];
+
+const achievements = [
+  { title: 'Runner-Up', detail: 'Toyota Hackathon 2019' },
+  { title: 'Finalist', detail: 'SMILE Awards (Government)' },
+];
+
+const languages = ['English', 'Hindi', 'Malayalam', 'Japanese'];
 ---
 
 <html lang="en">
@@ -75,7 +102,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
       <section class="resume-intro" id="resume-content" aria-labelledby="resume-title" tabindex="-1">
         <p class="eyebrow">Pranav Praveen / TwistedVis</p>
         <h1 id="resume-title"><span>Custom ROM maintainer</span> <em>and systems builder.</em></h1>
-        <p class="summary">I work close to the machine across Android platform code, Linux systems, security tooling, and the interfaces that make technical work usable.</p>
+        <p class="summary">Open-source developer and BCA (Honors) student specializing in Android systems, kernel development, custom ROM maintenance, and Linux developer environments — supporting a global community of 2,000+ users and contributors.</p>
         <div class="contact-line"><a href="mailto:pranavpraveen0@gmail.com">pranavpraveen0@gmail.com</a><a href="https://github.com/TwistedVision518">github.com/TwistedVision518</a><span>Bengaluru → Pune</span></div>
       </section>
 
@@ -83,6 +110,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
         <a href="#focus">Focus</a>
         <a href="#work">Work</a>
         <a href="#education">Education</a>
+        <a href="#credentials">Credentials</a>
         <a href="#toolkit">Toolkit</a>
       </nav>
 
@@ -90,7 +118,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
         <div class="section-label">Focus</div>
         <div>
           <h2 id="focus-title" data-resume-reveal>Close to the metal,<br /><span>clear to the person.</span></h2>
-          <p data-resume-reveal>Current work centers on custom ROM maintenance for the Nothing Phone (2a) and 2a Plus, with a wider practice spanning AOSP, Linux automation, cybersecurity, and release infrastructure.</p>
+          <p data-resume-reveal>Current work centers on custom ROM and kernel maintenance for the Nothing Phone (2a) and 2a Plus, managing a 2,000+ member global community and mentoring new open-source Android contributors across AOSP, Linux automation, cybersecurity, and release infrastructure.</p>
         </div>
       </section>
 
@@ -113,8 +141,40 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
         <div class="section-label">Education</div>
         <div>
           <h2 id="education-title" data-resume-reveal>Learning the<br /><span>whole machine.</span></h2>
-          <div class="education-entry" data-resume-reveal><strong>Symbiosis International University / SICSR</strong><span>BCA · Cyber Security · 2023—2026</span></div>
-          <div class="education-entry" data-resume-reveal><strong>Delhi Public School Bangalore East</strong><span>Schooling</span></div>
+          <div class="education-entry" data-resume-reveal>
+            <div>
+              <strong>Symbiosis Institute of Computer Studies and Research (SICSR), Pune</strong>
+              <p class="education-coursework">Coursework: Cyber Security · Operating Systems · GNU/Linux Systems · Network Administration · Python · Java · Web Technologies</p>
+            </div>
+            <span class="education-meta">BCA (Honors) · Cyber Security · 2023—2026</span>
+          </div>
+          <div class="education-entry" data-resume-reveal><strong>Delhi Public School Bangalore East</strong><span class="education-meta">Schooling</span></div>
+        </div>
+      </section>
+
+      <section class="resume-section" id="credentials" aria-labelledby="credentials-title">
+        <div class="section-label">Credentials</div>
+        <div>
+          <h2 id="credentials-title" data-resume-reveal>Verified study,<br /><span>honors & languages.</span></h2>
+          <div class="credentials-grid" data-resume-reveal>
+            <div class="credentials-col">
+              <p class="credentials-heading">Certifications</p>
+              <ul class="credentials-list">
+                {certifications.map((cert) => (
+                  <li><strong>{cert.name}</strong><span>{cert.issuer}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div class="credentials-col">
+              <p class="credentials-heading">Achievements & Languages</p>
+              <ul class="credentials-list">
+                {achievements.map((item) => (
+                  <li><strong>{item.title}</strong><span>{item.detail}</span></li>
+                ))}
+                <li><strong>Languages</strong><span>{languages.join(' · ')}</span></li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -239,7 +299,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .summary { max-width: 40rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
   .contact-line { display: flex; flex-wrap: wrap; gap: .8rem 1.3rem; margin-top: 1.65rem; color: var(--muted); font-size: .72rem; }
   .contact-line a { color: var(--paper); border-bottom: 1px solid var(--line); }
-  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--glass-bg); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
+  .resume-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--glass-bg); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
   .resume-nav a { display: grid; place-items: center; min-height: 2.85rem; padding: .65rem .35rem; position: relative; color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-nav a + a { border-inline-start: 1px solid var(--line); }
   .resume-nav a:is(:hover, [aria-current]) { color: var(--paper); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -260,8 +320,16 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .project-links { display: flex; flex-wrap: wrap; gap: .6rem; font-size: .72rem; }
   .project-links a { display: inline-flex; align-items: center; min-height: 2.2rem; padding: .28rem .55rem; color: var(--accent); border: 1px solid var(--line); border-radius: var(--radius-sm); }
   .project-links a:hover { background: var(--surface); border-color: var(--accent); }
-  .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
-  .education-entry strong { color: var(--paper); font: 500 .72rem ui-monospace, Consolas, monospace; }
+  .education-entry { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .education-entry strong { color: var(--paper); font: 500 .76rem ui-monospace, Consolas, monospace; }
+  .education-meta { flex: 0 0 auto; font-family: ui-monospace, Consolas, monospace; font-size: .72rem; }
+  .education-coursework { margin: .45rem 0 0; max-width: 38rem; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+  .credentials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 4vw, 2.5rem); }
+  .credentials-heading { margin: 0 0 .75rem; color: var(--signal); font: .68rem ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .credentials-list { list-style: none; margin: 0; padding: 0; }
+  .credentials-list li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .credentials-list strong { color: var(--paper); font: 500 .74rem ui-monospace, Consolas, monospace; }
+  .credentials-list span { text-align: right; font-size: .76rem; }
   .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
   .skills span { padding: .7rem .8rem; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--paper); background: var(--glass-card); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
@@ -272,10 +340,12 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .back-link:hover, .contact-line a:hover, .resume-footer a:hover { color: var(--signal); }
   @media (max-width: 700px) {
     .resume-page { width: min(100% - 2rem, 1120px); }
+    .resume-nav a { font-size: .62rem; padding: .6rem .2rem; }
     .resume-section { grid-template-columns: minmax(0, 1fr); gap: 1.05rem; }
     .section-label { margin-top: 0; }
     .resume-project { grid-template-columns: 1fr; gap: .8rem; }
     .education-entry { flex-direction: column; gap: .4rem; }
+    .credentials-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     :global(html) { scroll-behavior: smooth; }
@@ -298,24 +368,35 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
     }
   }
   @media print {
-    @page { margin: 15mm; }
-    :global(html), :global(body) { color: #111; color-scheme: light; background: #fff; font-size: 10.5pt; }
+    @page { margin: 12mm; }
+    :global(html), :global(body) { color: #111; color-scheme: light; background: #fff; font-size: 9.5pt; }
     .resume-page { width: 100%; }
     .skip-link, .resume-header, .resume-nav, .resume-shell-btn, .section-label::before, .resume-project::after { display: none; }
-    .resume-intro { padding: 0 0 1rem; overflow: visible; }
-    .resume-section { display: block; padding: 1rem 0; }
-    .section-label { margin: 0; min-height: auto; }
-    h1 { max-width: none; margin: .35rem 0 .65rem; font-size: 31pt; }
-    h2 { margin: .25rem 0 .6rem; font-size: 21pt; break-after: avoid; }
-    h3 { font-size: 16pt; }
-    .contact-line { margin-top: .7rem; }
-    .resume-project { grid-template-columns: 1fr 2fr; gap: .75rem; padding: .7rem 0; }
-    .resume-project p { margin-bottom: .35rem; }
-    .resume-project, .education-entry { break-inside: avoid; }
+    .resume-intro { padding: 0 0 .65rem; overflow: visible; }
+    .resume-section { display: block; padding: .65rem 0; }
+    .section-label { margin: 0; min-height: auto; font-size: 7.5pt; }
+    h1 { max-width: none; margin: .25rem 0 .45rem; font-size: 25pt; }
+    h2 { margin: .2rem 0 .45rem; font-size: 16pt; break-after: avoid; }
+    h3 { font-size: 13pt; }
+    .summary { font-size: 10pt; line-height: 1.4; }
+    .contact-line { margin-top: .5rem; font-size: 8pt; }
+    .resume-section > div:last-child > p { font-size: 9.5pt; line-height: 1.45; }
+    .resume-project { grid-template-columns: 1fr 2fr; gap: .65rem; padding: .48rem 0; }
+    .resume-project p { margin-bottom: .25rem; line-height: 1.38; }
+    .resume-project, .education-entry, .credentials-col { break-inside: avoid; }
+    .education-entry { padding: .5rem 0; }
+    .education-coursework { margin-top: .25rem; font-size: 8.5pt; line-height: 1.35; }
+    .credentials-grid { gap: 1.25rem; }
+    .credentials-heading { margin-bottom: .35rem; color: #254c39; }
+    .credentials-list li { padding: .35rem 0; border-color: #bbb; font-size: 8.5pt; }
+    .credentials-list strong { color: #111; }
+    .credentials-list span { color: #333; }
     .project-links a { min-height: auto; padding: 0; border: 0; border-bottom: 1px solid #bbb; }
-    .skills span { background: transparent; }
+    .skills { gap: .35rem; }
+    .skills span { padding: .3rem .5rem; background: transparent; font-size: 7.5pt; }
+    .resume-footer { padding: .7rem 0 0; }
     h1 em, .eyebrow, .section-label, .project-type, .project-links a, .resume-footer a { color: #254c39; }
-    h2 span, .summary, .resume-section > div:last-child > p, .resume-project p, .education-entry, .skills span, .contact-line, .resume-footer { color: #333; }
+    h2 span, .summary, .resume-section > div:last-child > p, .resume-project p, .education-entry, .education-coursework, .skills span, .contact-line, .resume-footer { color: #333; }
     .resume-project .project-type { color: #254c39; }
     .resume-project .project-stack, .education-entry strong { color: #333; }
     .resume-intro, .resume-section, .resume-project, .education-entry, .skills span { border-color: #bbb; }
