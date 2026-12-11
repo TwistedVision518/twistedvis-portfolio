@@ -99,7 +99,8 @@ const email = 'pranavpraveen0@gmail.com';
     height: 55%;
     border: 1px solid var(--signal);
     border-radius: 50%;
-    rotate: -25deg;
+    rotate: calc(-25deg + var(--orbit-tilt, 0deg));
+    transition: rotate .35s var(--ease), border-color .25s;
   }
 
   .contact-orbit-ring::after {
@@ -113,8 +114,18 @@ const email = 'pranavpraveen0@gmail.com';
     content: '';
   }
 
-  .contact-orbit-ring-cross { width: min(64%, 12.5rem); rotate: 42deg; border-color: var(--line); }
+  .contact-orbit-ring-cross {
+    width: min(64%, 12.5rem);
+    rotate: calc(42deg - var(--orbit-tilt, 0deg) * 1.15);
+    border-color: var(--line);
+  }
   .contact-orbit-ring-cross::after { background: var(--paper); }
+
+  .contact-orbit[data-copied] .contact-orbit-ring,
+  .contact-orbit[data-copied] .contact-orbit-ring-cross {
+    rotate: 0deg;
+    border-color: var(--signal);
+  }
 
   .contact-orbit-center {
     width: 2rem;

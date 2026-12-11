@@ -55,6 +55,11 @@ if (copyEmail && copyStatus && email && navigator.clipboard) {
       copyStatus.textContent = 'Email address copied.';
 
       const center = document.querySelector('.contact-orbit-center');
+      const orbit = document.querySelector<HTMLElement>('.contact-orbit');
+      if (orbit) {
+        orbit.setAttribute('data-copied', '');
+        window.setTimeout(() => orbit.removeAttribute('data-copied'), 1800);
+      }
       if (motion.matches && center) {
         center.getAnimations().forEach((animation) => animation.cancel());
         animate(center, { transform: ['scale(1)', 'scale(1.36)', 'scale(1)'] }, { duration: .5, ease: [.2, .75, .25, 1] });
@@ -64,5 +69,19 @@ if (copyEmail && copyStatus && email && navigator.clipboard) {
     } finally {
       copyEmail.disabled = false;
     }
+  });
+}
+
+const contactPanel = document.querySelector<HTMLElement>('.contact-panel');
+const contactOrbit = document.querySelector<HTMLElement>('.contact-orbit');
+if (contactPanel && contactOrbit) {
+  contactPanel.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !motion.matches) return;
+    const box = contactPanel.getBoundingClientRect();
+    const norm = ((event.clientX - box.left) / Math.max(1, box.width) - .5) * 2;
+    contactOrbit.style.setProperty('--orbit-tilt', `${(norm * 24).toFixed(1)}deg`);
+  }, { passive: true });
+  contactPanel.addEventListener('pointerleave', () => {
+    contactOrbit.style.setProperty('--orbit-tilt', '0deg');
   });
 }

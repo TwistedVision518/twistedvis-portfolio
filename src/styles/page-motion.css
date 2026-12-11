@@ -87,17 +87,34 @@ body[data-active-section="contact"] { --section-signal: #9a431b; }
       justify-content: space-between;
     }
     .page-motion-stops i {
-      width: .42rem;
-      height: .42rem;
+      position: relative;
+      width: .46rem;
+      height: .46rem;
       border: 1px solid var(--muted);
-
       background: var(--ink);
       transition: transform 280ms var(--ease), background-color 200ms, border-color 200ms;
     }
+    .page-motion-stops i::before {
+      position: absolute;
+      right: calc(100% + .45rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(4px);
+      content: attr(data-rail-label);
+      color: var(--section-signal);
+      font: .58rem/1 var(--mono);
+      letter-spacing: .09em;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 220ms var(--ease), transform 260ms var(--ease);
+    }
     .page-motion-stops i[data-current] {
-      transform: scale(1.5);
+      transform: scale(1.55);
       background: var(--section-signal);
       border-color: var(--section-signal);
+    }
+    .page-motion-stops i[data-current]::before {
+      opacity: .9;
+      transform: translateY(-50%) translateX(0);
     }
     @keyframes rail-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   }

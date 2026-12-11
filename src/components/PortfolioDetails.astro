@@ -277,12 +277,16 @@ const initialTool = initialGroup.tools[0];
 </section>
 
 <script>
+  import { animate } from 'motion/mini';
+
   const bench = document.querySelector<HTMLElement>('[data-stack-bench]');
   const modules = document.querySelector<HTMLElement>('[data-stack-modules]');
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
 
   if (bench && modules) {
     const chips = [...modules.querySelectorAll<HTMLButtonElement>('[data-tool-chip]')];
     const cards = [...modules.querySelectorAll<HTMLElement>('.stack-module')];
+    const copyWrap = bench.querySelector<HTMLElement>('.stack-bench-copy');
     const layerEl = bench.querySelector<HTMLElement>('[data-bench-layer]');
     const toolEl = bench.querySelector<HTMLElement>('[data-bench-tool]');
     const noteEl = bench.querySelector<HTMLElement>('[data-bench-note]');
@@ -302,11 +306,33 @@ const initialTool = initialGroup.tools[0];
       if (noteEl) noteEl.textContent = chip.dataset.toolNote ?? '';
       if (projectEl) projectEl.textContent = chip.dataset.toolProject ?? '';
       if (linkEl && chip.dataset.toolHref) linkEl.setAttribute('href', chip.dataset.toolHref);
+
+      if (motionOk.matches) {
+        if (copyWrap) {
+          copyWrap.getAnimations().forEach((a) => a.cancel());
+          animate(copyWrap, { opacity: [.45, 1], transform: ['translateY(6px)', 'translateY(0)'] }, { duration: .32, ease: [.16, 1, .3, 1] });
+        }
+        if (linkEl) {
+          linkEl.getAnimations().forEach((a) => a.cancel());
+          animate(linkEl, { transform: ['translateX(6px)', 'translateX(0)'] }, { duration: .32, ease: [.16, 1, .3, 1] });
+        }
+      }
     }
 
     for (const chip of chips) {
       chip.addEventListener('click', () => selectTool(chip));
     }
+  }
+
+  const aboutLinks = document.querySelectorAll<HTMLAnchorElement>('.profile-links a');
+  const profileBoard = document.querySelector<HTMLElement>('.profile-board');
+  if (profileBoard && aboutLinks.length) {
+    aboutLinks.forEach((link, idx) => {
+      link.addEventListener('pointerenter', () => { profileBoard.dataset.ping = String(idx + 1); });
+      link.addEventListener('focus', () => { profileBoard.dataset.ping = String(idx + 1); });
+      link.addEventListener('pointerleave', () => { delete profileBoard.dataset.ping; });
+      link.addEventListener('blur', () => { delete profileBoard.dataset.ping; });
+    });
   }
 </script>
 
@@ -702,6 +728,20 @@ const initialTool = initialGroup.tools[0];
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .profile-core {
+      rotate: calc(45deg + (var(--section-progress, .5) - .5) * 90deg);
+      transition: transform .32s var(--ease), border-color .25s;
+    }
+
+    .profile-board[data-ping] .profile-core {
+      transform: scale(1.14);
+      border-color: var(--board-mark);
+    }
+
+    .profile-board[data-ping] > i {
+      opacity: .95;
+    }
+
     @supports (animation-timeline: view()) {
       .profile-scan {
         animation: profile-sweep linear both;
