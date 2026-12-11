@@ -43,8 +43,7 @@ body[data-active-section="contact"] { --section-signal: #9a431b; }
   padding: .25rem .6rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--glass-card);
   color: var(--paper);
   font: .68rem/1.4 var(--mono);
   letter-spacing: .05em;

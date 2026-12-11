@@ -8,11 +8,12 @@
   --accent-hover: #812b14;
   --signal: #a23818;
   --forest: #27342b;
-  --glass-bg: rgba(247, 244, 234, .38);
-  --glass-dark: rgba(25, 38, 30, .64);
-  --glass-border: rgba(255, 255, 255, .58);
-  --glass-shadow: 0 14px 36px rgba(23, 26, 23, .08), inset 0 1px 0 rgba(255, 255, 255, .62);
-  --glass-blur: blur(24px) saturate(1.45);
+  --glass-bg: rgba(247, 244, 234, .56);
+  --glass-card: rgba(247, 244, 234, .82);
+  --glass-dark: rgba(25, 38, 30, .74);
+  --glass-border: rgba(255, 255, 255, .64);
+  --glass-shadow: 0 10px 28px rgba(23, 26, 23, .08), inset 0 1px 0 rgba(255, 255, 255, .68);
+  --glass-blur: blur(8px) saturate(1.25);
   --font-editorial: Georgia, 'Times New Roman', serif;
   --radius-sm: .3rem;
   --radius-md: .55rem;
@@ -29,11 +30,12 @@
   --accent-hover: #9beeff;
   --signal: #5ce1ff;
   --forest: #08121c;
-  --glass-bg: rgba(14, 34, 52, .44);
-  --glass-dark: rgba(7, 18, 30, .66);
+  --glass-bg: rgba(14, 34, 52, .56);
+  --glass-card: rgba(14, 34, 52, .82);
+  --glass-dark: rgba(7, 18, 30, .74);
   --glass-border: rgba(92, 225, 255, .38);
-  --glass-shadow: 0 16px 40px rgba(3, 10, 18, .45), inset 0 1px 0 rgba(155, 238, 255, .24);
-  --glass-blur: blur(24px) saturate(1.45);
+  --glass-shadow: 0 12px 32px rgba(3, 10, 18, .42), inset 0 1px 0 rgba(155, 238, 255, .24);
+  --glass-blur: blur(8px) saturate(1.25);
 }
 
 :root[data-theme="blueprint"] body {

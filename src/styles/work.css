@@ -30,8 +30,7 @@
   padding: .45rem .75rem;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  background: var(--glass-card);
   box-shadow: var(--glass-shadow);
 }
 
@@ -182,8 +181,7 @@
   padding: clamp(1rem, 2.4vw, 1.85rem);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  background: var(--glass-card);
   box-shadow: var(--glass-shadow);
 }
 

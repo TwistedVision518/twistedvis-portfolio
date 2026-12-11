@@ -1,6 +1,6 @@
-/* Site-wide field-manual background: silk-smooth interactive topographic /
-   oscilloscope contour lines with frame-rate-independent inertia, smooth
-   elastic cursor parting, traveling telemetry pulses, and eased click ripples. */
+/* Site-wide field-manual background: high-FPS interactive topographic contour
+   lines with warm elevation bands (so frosted glass visibly refracts in light
+   mode), frame-rate-independent inertia, elastic cursor parting, and pulses. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
@@ -10,16 +10,16 @@ const tones: Record<string, [number, number, number]> = {
   skills: [39, 52, 43],   // dark forest (#27342b)
   contact: [148, 72, 26], // warm rust
 };
-const blueprintTone: [number, number, number] = [108, 229, 255]; // cyan (#6ce5ff)
-const blueprintInk: [number, number, number] = [165, 216, 243];  // light drafting blue
-const paperInk: [number, number, number] = [23, 26, 23];         // charcoal (#171a17)
+const blueprintTone: [number, number, number] = [92, 225, 255];
+const blueprintInk: [number, number, number] = [165, 216, 243];
+const paperInk: [number, number, number] = [23, 26, 23];
 
 const element = document.querySelector<HTMLCanvasElement>('[data-ambient-network]');
 const nctx = element?.getContext('2d');
 
 if (element && nctx) {
   const canvas = element;
-  let w = 0, h = 0, dpr = 1;
+  let w = 0, h = 0, cols = 0, stepX = 28;
   const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false, strength: 0 };
   const tint = [...tones.top] as [number, number, number];
   const ink = [...paperInk] as [number, number, number];
@@ -31,20 +31,33 @@ if (element && nctx) {
 
   type Burst = { x: number; y: number; age: number };
   const bursts: Burst[] = [];
-
   type Pulse = { line: number; u: number; speed: number; dir: number };
   let pulses: Pulse[] = [];
 
+  // Pre-allocated flat typed buffers (zero per-frame object allocation)
+  let ys = new Float32Array(0);
+  let prevYs = new Float32Array(0);
+  let foci = new Float32Array(0);
+
   function scrollY0() { return window.scrollY || 0; }
-  function lineCount() { return w < 640 ? 9 : 13; }
+  function lineCount() { return w < 640 ? 9 : 12; }
 
   function resize() {
-    w = innerWidth; h = innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    w = innerWidth;
+    h = innerHeight;
+    // Cap at 1x backing resolution for fast 60fps compositing behind frosted glass
+    canvas.width = w;
+    canvas.height = h;
+    stepX = w < 640 ? 30 : 28;
+    cols = Math.ceil(w / stepX) + 1;
+    ys = new Float32Array(cols + 1);
+    prevYs = new Float32Array(cols + 1);
+    foci = new Float32Array(cols + 1);
+
     const total = lineCount();
-    pulses = Array.from({ length: Math.min(8, Math.ceil(total * .6)) }, (_, i) => ({
+    pulses = Array.from({ length: Math.min(7, Math.ceil(total * .55)) }, (_, i) => ({
       line: (i * 2) % total,
-      u: (i / 8) % 1,
+      u: (i / 7) % 1,
       speed: .038 + (i % 3) * .014,
       dir: i % 2 === 0 ? 1 : -1,
     }));
@@ -55,76 +68,71 @@ if (element && nctx) {
   const damp = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
   const easeOut = (x: number) => 1 - Math.pow(1 - x, 2.4);
 
-  function sampleY(x: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number) {
+  function samplePoint(x: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number, out: [number, number]) {
     const nx = x / Math.max(1, w);
-    const primary = Math.sin(nx * Math.PI * 2.2 + t * .62 + lineIdx * .55 + scrollShift) * 20;
-    const harmonic = Math.cos(nx * Math.PI * 4.4 - t * .42 + lineIdx * 1.05) * 7.5;
-    const ridge = Math.sin(nx * Math.PI * 1.1 + t * .24 - lineIdx * .3) * 14;
-    const shear = Math.max(-24, Math.min(24, vel * .5)) * Math.sin(nx * Math.PI + lineIdx * .38);
+    const primary = Math.sin(nx * 6.91 + t * .62 + lineIdx * .55 + scrollShift) * 20;
+    const harmonic = Math.cos(nx * 13.82 - t * .42 + lineIdx * 1.05) * 7.5;
+    const ridge = Math.sin(nx * 3.45 + t * .24 - lineIdx * .3) * 14;
+    const shear = Math.max(-24, Math.min(24, vel * .5)) * Math.sin(nx * 3.1416 + lineIdx * .38);
 
     let y = baseY + primary + harmonic + ridge + shear;
     let focus = 0;
 
-    // Smooth elastic cursor parting with eased entry/exit strength.
     if (pointer.strength > .003) {
       const dx = x - pointer.x;
       const dy = y - pointer.y;
-      const dist = Math.hypot(dx, dy);
-      const radius = 300;
-      if (dist < radius) {
-        const u = Math.cos((dist / radius) * Math.PI * .5);
-        const smoothFalloff = u * u * (3 - 2 * u); // smoothstep-like C1 curve
-        const push = smoothFalloff * pointer.strength;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 90000) {
+        const u = Math.cos((Math.sqrt(d2) / 300) * 1.5708);
+        const push = u * u * (3 - 2 * u) * pointer.strength;
         y += Math.tanh(dy / 48) * push * 64;
-        focus = Math.max(focus, push);
+        focus = push;
       }
     }
 
-    // Eased radial click wavefront rippling smoothly through every contour line.
-    for (const b of bursts) {
+    for (let bi = 0; bi < bursts.length; bi++) {
+      const b = bursts[bi];
       const dx = x - b.x;
       const dy = y - b.y;
       const dist = Math.hypot(dx, dy);
       const front = 28 + easeOut(b.age) * 640;
       const band = Math.abs(dist - front);
       if (band < 90) {
-        const u = Math.cos((band / 90) * Math.PI * .5);
-        const fade = Math.pow(1 - b.age, 1.35);
-        const wave = u * u * fade;
+        const u = Math.cos((band / 90) * 1.5708);
+        const wave = u * u * Math.pow(1 - b.age, 1.35);
         y += Math.tanh(dy / 42) * wave * 36;
-        focus = Math.max(focus, wave * .95);
+        if (wave * .95 > focus) focus = wave * .95;
       }
     }
 
-    return { y, focus };
+    out[0] = y;
+    out[1] = focus;
   }
 
-  function strokeSmoothRun(c: CanvasRenderingContext2D, pts: { x: number; y: number }[]) {
-    if (pts.length < 2) return;
-    c.moveTo(pts[0].x, pts[0].y);
-    for (let k = 1; k < pts.length - 1; k++) {
-      const midX = (pts[k].x + pts[k + 1].x) * .5;
-      const midY = (pts[k].y + pts[k + 1].y) * .5;
-      c.quadraticCurveTo(pts[k].x, pts[k].y, midX, midY);
+  function traceLine(c: CanvasRenderingContext2D, arr: Float32Array, count: number) {
+    c.moveTo(0, arr[0]);
+    for (let k = 1; k < count - 1; k++) {
+      const x = k * stepX;
+      c.quadraticCurveTo(x, arr[k], x + stepX * .5, (arr[k] + arr[k + 1]) * .5);
     }
-    const lastPt = pts[pts.length - 1];
-    c.lineTo(lastPt.x, lastPt.y);
+    c.lineTo((count - 1) * stepX, arr[count - 1]);
   }
+
+  const tmp: [number, number] = [0, 0];
 
   function draw(dt: number, now: number, staticFrame: boolean) {
     const c = nctx!;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
 
     const t = staticFrame ? 0 : now * .001;
     const scrollShift = scrollSmooth * .0015;
     const total = lineCount();
-    const stepX = w < 640 ? 18 : 16;
-    const cols = Math.ceil(w / stepX) + 1;
-    const padY = h * .07;
+    const count = cols + 1;
+    const padY = h * .06;
     const spanY = h - padY * 2;
+    const isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
 
-    // Subtle vertical architectural meridians
+    // Subtle architectural vertical meridians
     const meridians = w < 640 ? 4 : 7;
     c.lineWidth = 1;
     c.strokeStyle = rgba(ink, .065);
@@ -139,58 +147,74 @@ if (element && nctx) {
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
-    // Continuous smooth topographic contour curves
     for (let i = 0; i < total; i++) {
       const baseY = padY + (spanY / Math.max(1, total - 1)) * i;
       const isAccentLine = i % 3 === 1;
-      const pts: { x: number; y: number; focus: number }[] = [];
 
-      for (let col = 0; col <= cols; col++) {
-        const x = col * stepX;
-        const { y, focus } = sampleY(x, baseY, i, t, scrollShift, velocity);
-        pts.push({ x, y, focus });
+      for (let col = 0; col < count; col++) {
+        samplePoint(col * stepX, baseY, i, t, scrollShift, velocity, tmp);
+        ys[col] = tmp[0];
+        foci[col] = tmp[1];
       }
 
-      // Base contour spline
-      c.beginPath();
-      strokeSmoothRun(c, pts);
-      c.lineWidth = isAccentLine ? 1.45 : 1.15;
-      c.strokeStyle = isAccentLine ? rgba(tint, .34) : rgba(ink, .2);
-      c.stroke();
-
-      // Smoothly splined active highlight segments
-      c.lineWidth = 2.0;
-      c.strokeStyle = rgba(tint, .72);
-      c.beginPath();
-      let run: { x: number; y: number }[] = [];
-      for (let k = 0; k < pts.length; k++) {
-        const pt = pts[k];
-        if (pt.focus > .12) {
-          run.push(pt);
-        } else if (run.length) {
-          strokeSmoothRun(c, run);
-          run = [];
+      // Soft topographic elevation bands between selected contour pairs so light-mode frosted glass visibly refracts
+      if (i > 0 && i % 3 === 2) {
+        c.beginPath();
+        traceLine(c, prevYs, count);
+        c.lineTo((count - 1) * stepX, ys[count - 1]);
+        for (let k = count - 2; k >= 1; k--) {
+          const x = k * stepX;
+          c.quadraticCurveTo(x, ys[k], x - stepX * .5, (ys[k] + ys[k - 1]) * .5);
         }
+        c.lineTo(0, ys[0]);
+        c.closePath();
+        c.fillStyle = isBlueprint ? rgba(tint, .065) : rgba(tint, .075);
+        c.fill();
       }
-      if (run.length) strokeSmoothRun(c, run);
+
+      // Base contour curve
+      c.beginPath();
+      traceLine(c, ys, count);
+      c.lineWidth = isAccentLine ? 1.75 : 1.2;
+      c.strokeStyle = isAccentLine ? rgba(tint, .42) : rgba(ink, .22);
       c.stroke();
 
-      // Survey ticks along displaced arc
-      c.lineWidth = 1.1;
-      c.strokeStyle = rgba(tint, .5);
-      c.beginPath();
-      for (let k = 1; k < pts.length - 1; k += 3) {
-        const pt = pts[k];
-        if (pt.focus > .32) {
-          const tick = 3 + pt.focus * 4.8;
-          c.moveTo(pt.x, pt.y - tick);
-          c.lineTo(pt.x, pt.y + tick);
+      // Highlighted active arc where cursor/click bends the contour
+      if (pointer.strength > .02 || bursts.length > 0) {
+        c.lineWidth = 2.2;
+        c.strokeStyle = rgba(tint, .76);
+        c.beginPath();
+        let inRun = false;
+        for (let k = 0; k < count; k++) {
+          if (foci[k] > .12) {
+            const x = k * stepX;
+            if (!inRun) { c.moveTo(x, ys[k]); inRun = true; }
+            else { c.lineTo(x, ys[k]); }
+          } else {
+            inRun = false;
+          }
         }
+        c.stroke();
+
+        // Survey ticks along displaced arc
+        c.lineWidth = 1.15;
+        c.strokeStyle = rgba(tint, .55);
+        c.beginPath();
+        for (let k = 1; k < count - 1; k += 2) {
+          if (foci[k] > .32) {
+            const x = k * stepX;
+            const tick = 3 + foci[k] * 4.8;
+            c.moveTo(x, ys[k] - tick);
+            c.lineTo(x, ys[k] + tick);
+          }
+        }
+        c.stroke();
       }
-      c.stroke();
+
+      prevYs.set(ys);
     }
 
-    // Traveling telemetry pulses gliding smoothly along the contours
+    // Traveling telemetry pulses gliding along the contours
     if (!staticFrame) {
       for (const p of pulses) {
         p.u += p.speed * p.dir * (dt / 1000);
@@ -199,29 +223,29 @@ if (element && nctx) {
 
         const baseY = padY + (spanY / Math.max(1, total - 1)) * p.line;
         const px = p.u * w;
-        const tailPts: { x: number; y: number }[] = [];
-        for (let s = 0; s <= 8; s++) {
-          const tx = px - p.dir * s * 10;
-          const tp = sampleY(tx, baseY, p.line, t, scrollShift, velocity);
-          tailPts.push({ x: tx, y: tp.y });
-        }
+        samplePoint(px, baseY, p.line, t, scrollShift, velocity, tmp);
+        const headY = tmp[0];
 
         c.beginPath();
-        strokeSmoothRun(c, tailPts);
-        c.lineWidth = 2.1;
-        c.strokeStyle = rgba(tint, .65);
+        c.moveTo(px, headY);
+        for (let s = 1; s <= 6; s++) {
+          const tx = px - p.dir * s * 13;
+          samplePoint(tx, baseY, p.line, t, scrollShift, velocity, tmp);
+          c.lineTo(tx, tmp[0]);
+        }
+        c.lineWidth = 2.2;
+        c.strokeStyle = rgba(tint, .68);
         c.stroke();
 
-        const head = tailPts[0];
-        c.fillStyle = rgba(tint, .9);
+        c.fillStyle = rgba(tint, .92);
         c.beginPath();
-        c.arc(head.x, head.y, 2.8, 0, 7);
+        c.arc(px, headY, 3, 0, 7);
         c.fill();
 
-        c.strokeStyle = rgba(ink, .52);
+        c.strokeStyle = rgba(ink, .55);
         c.lineWidth = 1.1;
         c.beginPath();
-        c.arc(head.x, head.y, 6, 0, 7);
+        c.arc(px, headY, 6.2, 0, 7);
         c.stroke();
       }
     }
@@ -261,7 +285,6 @@ if (element && nctx) {
     const instVel = ((sy - scrollRaw) / dt) * 16;
     scrollRaw = sy;
 
-    // Frame-rate-independent exponential damping for liquid-smooth motion.
     scrollSmooth += (sy - scrollSmooth) * damp(dt, 110);
     velocity += (instVel - velocity) * damp(dt, 140);
     if (Math.abs(velocity) < .005 && Math.abs(instVel) === 0) velocity = 0;

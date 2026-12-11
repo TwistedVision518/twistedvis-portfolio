@@ -23,11 +23,26 @@ if (workList && projectIndex) {
   let visible = projects;
   let current: HTMLElement | undefined;
   let frame = 0;
+  const metrics = new Map<HTMLElement, { padTop: number; padBottom: number; pinTop: number }>();
 
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
+  function measureMetrics() {
+    for (const project of projects) {
+      const style = getComputedStyle(project);
+      const pin = pins.get(project);
+      const pinTop = pin ? (parseFloat(getComputedStyle(pin).top) || 0) : 0;
+      metrics.set(project, {
+        padTop: parseFloat(style.paddingTop) || 0,
+        padBottom: parseFloat(style.paddingBottom) || 0,
+        pinTop,
+      });
+    }
+  }
+
   function syncPinMode() {
     list.toggleAttribute('data-pin', pinMedia.matches);
+    measureMetrics();
     if (!pinMedia.matches) {
       for (const project of projects) {
         project.style.removeProperty('--diagram-entry');
@@ -86,14 +101,11 @@ if (workList && projectIndex) {
     const entries = motion.matches ? visible.map((project, index) => {
       if (pinned) {
         const pin = pins.get(project);
-        if (pin) {
-          const style = getComputedStyle(project);
-          const padTop = parseFloat(style.paddingTop) || 0;
-          const padBottom = parseFloat(style.paddingBottom) || 0;
-          const pinTop = parseFloat(getComputedStyle(pin).top) || 0;
-          const runway = boxes[index].height - padTop - padBottom - pin.getBoundingClientRect().height;
+        const m = metrics.get(project);
+        if (pin && m) {
+          const runway = boxes[index].height - m.padTop - m.padBottom - pin.getBoundingClientRect().height;
           if (runway > 1) {
-            return clamp((pinTop - (boxes[index].top + padTop)) / runway);
+            return clamp((m.pinTop - (boxes[index].top + m.padTop)) / runway);
           }
         }
       }
