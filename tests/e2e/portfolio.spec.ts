@@ -53,6 +53,21 @@ test('tracks the visible project and jumps to the selected card', async ({ page 
   await expect(page.locator('#zenny')).toBeFocused();
 });
 
+test('inspects stack tools and updates the project reference link', async ({ page }) => {
+  await page.goto('/#skills');
+
+  const bench = page.locator('[data-stack-bench]');
+  await expect(bench.locator('[data-bench-tool]')).toHaveText('Android platform');
+
+  const cyber = page.getByRole('button', { name: 'Cybersecurity', exact: true });
+  await cyber.focus();
+  await page.keyboard.press('Enter');
+  await expect(cyber).toHaveAttribute('aria-pressed', 'true');
+  await expect(bench.locator('[data-bench-tool]')).toHaveText('Cybersecurity');
+  await expect(bench.locator('[data-bench-layer]')).toContainText('Layer 02');
+  await expect(bench.locator('[data-bench-link]')).toHaveAttribute('href', '#lies');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
 

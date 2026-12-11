@@ -18,13 +18,17 @@ const diagram = diagrams[projectId];
 ---
 
 <div class="project-signal" data-project-signal data-shape={category} data-plate={projectId} aria-hidden="true">
-  <span class="signal-caption">{diagram.caption}</span>
+  <div class="signal-header">
+    <span class="signal-caption">{diagram.caption}</span>
+    <span class="signal-ticks"><i></i><i></i><i></i></span>
+  </div>
   <div class="signal-assembly">
     <span class="signal-field"></span>
     <span class="signal-route"></span>
-    {diagram.stages.map(stage => <span class="signal-node"><span>{stage}</span></span>)}
+    {diagram.stages.map((stage, i) => <span class="signal-node" data-step={i + 1}><span>{stage}</span></span>)}
     <span class="signal-scan"></span>
   </div>
+  <span class="signal-meter"></span>
 </div>
 
 <style>
@@ -51,15 +55,54 @@ const diagram = diagrams[projectId];
     --stage-ink: var(--surface);
   }
 
-  .signal-caption {
+  .signal-header {
     position: absolute;
     inset: .55rem .75rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
     padding-bottom: .32rem;
     border-bottom: 1px solid var(--plate-rule);
+    z-index: 2;
+  }
+
+  .signal-caption {
     color: var(--stage-ink);
     font: .625rem/1.4 var(--mono);
     text-transform: uppercase;
     letter-spacing: .08em;
+  }
+
+  .signal-ticks {
+    display: inline-flex;
+    gap: .28rem;
+    align-items: center;
+  }
+
+  .signal-ticks i {
+    width: .35rem;
+    height: .35rem;
+    border: 1px solid currentColor;
+    opacity: .35;
+    transition: background-color 220ms var(--ease), opacity 220ms var(--ease);
+  }
+
+  :global(.work-item[data-stage="1"]) .signal-ticks i:nth-child(1),
+  :global(.work-item[data-stage="2"]) .signal-ticks i:nth-child(-n+2),
+  :global(.work-item[data-stage="3"]) .signal-ticks i {
+    background: currentColor;
+    opacity: 1;
+  }
+
+  .signal-meter {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(var(--diagram-entry, 1));
+    opacity: .85;
   }
 
   .signal-assembly {
@@ -218,7 +261,7 @@ const diagram = diagrams[projectId];
     :global(.work-item:is(:focus-within, :target)) .project-signal { --diagram-entry: 1; }
 
     .signal-field {
-      scale: calc(.77 + .23 * var(--diagram-entry, 1));
+      scale: calc(.88 + .12 * var(--diagram-entry, 1));
       transition: opacity 240ms var(--ease);
     }
 
@@ -229,22 +272,42 @@ const diagram = diagrams[projectId];
     }
 
     .signal-node {
-      --locked: clamp(0, calc(var(--diagram-entry, 1) * 1.75 - var(--order, 0)), 1);
-      transform: translate(calc((1 - var(--locked)) * var(--part-x, 0px)), calc((1 - var(--locked)) * var(--part-y, 16px)));
-      opacity: calc(.2 + var(--locked) * .8);
+      --locked: clamp(0, calc(var(--diagram-entry, 1) * 2.1 - var(--order, 0)), 1);
+      transform: translate(calc((1 - var(--locked)) * var(--part-x, 0px)), calc((1 - var(--locked)) * var(--part-y, 18px))) scale(calc(.88 + .12 * var(--locked)));
+      opacity: calc(.16 + var(--locked) * .84);
+      transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
     }
 
-    .signal-node:nth-of-type(3) { --part-x: -24px; --part-y: 20px; }
-    .signal-node:nth-of-type(4) { --order: .32; }
-    .signal-node:nth-of-type(5) { --order: .65; --part-x: 24px; --part-y: -22px; }
+    .signal-node:nth-of-type(3) { --order: .04; --part-x: -22px; --part-y: 16px; }
+    .signal-node:nth-of-type(4) { --order: .48; --part-y: 22px; }
+    .signal-node:nth-of-type(5) { --order: .95; --part-x: 22px; --part-y: -18px; }
     :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node { --part-x: 0px; }
+
+    :global(.work-item[data-stage="1"]) .signal-node[data-step="1"],
+    :global(.work-item[data-stage="2"]) .signal-node[data-step="2"],
+    :global(.work-item[data-stage="3"]) .signal-node[data-step="3"] {
+      background: var(--stage-ink);
+      border-color: var(--stage-ink);
+      color: var(--part-face);
+    }
+
+    :global(.work-item[data-stage="1"]) .signal-node[data-step="1"] span,
+    :global(.work-item[data-stage="2"]) .signal-node[data-step="2"] span,
+    :global(.work-item[data-stage="3"]) .signal-node[data-step="3"] span {
+      color: var(--part-face);
+      font-weight: 600;
+    }
+
+    .project-signal[data-plate="aerodactyl-release"] .signal-node[data-step] {
+      transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
+    }
 
     .signal-scan {
       position: absolute;
       display: block;
       inset: 0;
       background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
-      opacity: clamp(0, calc(3 * min(var(--diagram-entry, 1), 1 - var(--diagram-entry, 1))), .5);
+      opacity: clamp(0, calc(3.2 * min(var(--diagram-entry, 1), 1 - var(--diagram-entry, 1))), .65);
       transform: translateX(calc(100% * (var(--diagram-entry, 1) - .5)));
       pointer-events: none;
     }

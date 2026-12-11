@@ -171,31 +171,36 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
             </ol>
           </nav>
           <div class="work-list" id="work-list">
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <article class:list={['work-item', { 'work-item--lead': project.id === 'aerodactyl-release' }]} id={project.id} tabindex="-1" data-category={project.category}>
-                <div class="work-card-main">
-                  <div class="work-card-copy">
+                <div class="work-pin">
+                  <div class="work-pin-bar">
                     <p class="work-type"><i aria-hidden="true"></i>{project.type}</p>
-                    <h3>{project.title}</h3>
-                    <p class="work-description">{project.description}</p>
-                    {project.featured && (
-                      <details class="case-study">
-                        <summary>Case study</summary>
-                        <dl>
-                          <div><dt>Problem</dt><dd>{project.featured.problem}</dd></div>
-                          <div><dt>Contribution</dt><dd>{project.featured.contribution}</dd></div>
-                          <div><dt>Outcome</dt><dd>{project.featured.outcome}</dd></div>
-                        </dl>
-                      </details>
-                    )}
+                    <p class="work-readout" aria-hidden="true">0{index + 1} · 03 / 03</p>
                   </div>
-                  <ProjectSignal category={project.category} projectId={project.id} />
-                </div>
-                <div class="work-card-footer">
-                  <span class="work-stack">{project.stack}</span>
-                  <div class="work-links">
-                    <a href={project.href} target="_blank" rel="noreferrer" aria-label={`Source for ${project.title}`}>Source <span aria-hidden="true">↗</span></a>
-                    <a class="work-link-primary" href={project.live} target="_blank" rel="noreferrer" aria-label={`${project.live.includes('netlify') ? 'Live site' : 'Project notes'} for ${project.title}`}>{project.live.includes('netlify') ? 'Live site' : 'Notes'} <span aria-hidden="true">↗</span></a>
+                  <div class="work-card-main">
+                    <div class="work-card-copy">
+                      <h3>{project.title}</h3>
+                      <p class="work-description">{project.description}</p>
+                      {project.featured && (
+                        <details class="case-study">
+                          <summary>Case study</summary>
+                          <dl>
+                            <div><dt>Problem</dt><dd>{project.featured.problem}</dd></div>
+                            <div><dt>Contribution</dt><dd>{project.featured.contribution}</dd></div>
+                            <div><dt>Outcome</dt><dd>{project.featured.outcome}</dd></div>
+                          </dl>
+                        </details>
+                      )}
+                    </div>
+                    <ProjectSignal category={project.category} projectId={project.id} />
+                  </div>
+                  <div class="work-card-footer">
+                    <span class="work-stack">{project.stack}</span>
+                    <div class="work-links">
+                      <a href={project.href} target="_blank" rel="noreferrer" aria-label={`Source for ${project.title}`}>Source <span aria-hidden="true">↗</span></a>
+                      <a class="work-link-primary" href={project.live} target="_blank" rel="noreferrer" aria-label={`${project.live.includes('netlify') ? 'Live site' : 'Project notes'} for ${project.title}`}>{project.live.includes('netlify') ? 'Live site' : 'Notes'} <span aria-hidden="true">↗</span></a>
+                    </div>
                   </div>
                 </div>
               </article>

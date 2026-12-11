@@ -5,8 +5,15 @@ if (workList && projectIndex) {
   const list = workList;
   const rail = projectIndex;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const pinMedia = matchMedia('(min-width: 960px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
   const projects = [...list.querySelectorAll<HTMLElement>('[data-category]')];
+  const pins = new Map(projects.map(card => [card, card.querySelector<HTMLElement>('.work-pin')]));
   const diagrams = new Map(projects.map(card => [card, card.querySelector<HTMLElement>('[data-project-signal]')]));
+  const readouts = new Map(projects.map(card => [card, card.querySelector<HTMLElement>('.work-readout')]));
+  const stageLabels = new Map(projects.map(card => [
+    card,
+    [...card.querySelectorAll<HTMLElement>('.signal-node > span')].map(el => el.textContent?.trim() ?? ''),
+  ]));
   const links = new Map([...rail.querySelectorAll<HTMLAnchorElement>('[data-project-link]')].map(link => [link.hash.slice(1), link]));
   const header = document.querySelector<HTMLElement>('.site-header');
   const filters = document.querySelector<HTMLElement>('[data-filters]');
@@ -18,6 +25,23 @@ if (workList && projectIndex) {
   let frame = 0;
 
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+  function syncPinMode() {
+    list.toggleAttribute('data-pin', pinMedia.matches);
+    if (!pinMedia.matches) {
+      for (const project of projects) {
+        project.style.removeProperty('--diagram-entry');
+        const labels = stageLabels.get(project) ?? [];
+        const total = labels.length || 3;
+        project.dataset.stage = String(total);
+        const readout = readouts.get(project);
+        if (readout) {
+          const last = labels[total - 1];
+          readout.textContent = last ? `0${total} / 0${total} · ${last}` : `0${total} / 0${total}`;
+        }
+      }
+    }
+  }
 
   function select(card: HTMLElement) {
     if (current === card) return;
@@ -36,7 +60,8 @@ if (workList && projectIndex) {
 
     const height = innerHeight;
     const stack = list.getBoundingClientRect();
-    if (stack.bottom < 0 || stack.top > height) return;
+    const pinned = pinMedia.matches;
+    if (stack.bottom < -height || stack.top > height * 2) return;
 
     const guide = Math.min(height - 16, Math.max((header?.offsetHeight ?? 0) + 24, height * .32));
     const boxes = visible.map(card => card.getBoundingClientRect());
@@ -56,10 +81,25 @@ if (workList && projectIndex) {
     let end = 0;
     let fraction = 0;
     const railBox = rail.getBoundingClientRect();
+
     const entries = motion.matches ? visible.map((project, index) => {
+      if (pinned) {
+        const pin = pins.get(project);
+        if (pin) {
+          const style = getComputedStyle(project);
+          const padTop = parseFloat(style.paddingTop) || 0;
+          const padBottom = parseFloat(style.paddingBottom) || 0;
+          const pinTop = parseFloat(getComputedStyle(pin).top) || 0;
+          const runway = boxes[index].height - padTop - padBottom - pin.getBoundingClientRect().height;
+          if (runway > 1) {
+            return clamp((pinTop - (boxes[index].top + padTop)) / runway);
+          }
+        }
+      }
       const top = diagrams.get(project)?.getBoundingClientRect().top ?? boxes[index].top;
       return clamp((height * .93 - top) / (height * .46));
     }) : [];
+
     if (motion.matches && visible.length > 1) {
       const dotCenter = (project: HTMLElement) => {
         const dot = links.get(project.id)?.querySelector('i')?.getBoundingClientRect();
@@ -76,7 +116,18 @@ if (workList && projectIndex) {
 
     if (motion.matches) {
       for (let index = 0; index < visible.length; index++) {
-        visible[index].style.setProperty('--diagram-entry', entries[index].toFixed(3));
+        const project = visible[index];
+        const entry = entries[index];
+        project.style.setProperty('--diagram-entry', entry.toFixed(3));
+        const labels = stageLabels.get(project) ?? [];
+        const total = labels.length || 3;
+        const stage = entry < .34 ? 1 : entry < .67 ? 2 : total;
+        project.dataset.stage = String(stage);
+        const readout = readouts.get(project);
+        if (readout) {
+          const label = labels[stage - 1];
+          readout.textContent = label ? `0${stage} / 0${total} · ${label}` : `0${stage} / 0${total}`;
+        }
       }
       card.style.setProperty('--work-read', read.toFixed(3));
       rail.style.setProperty('--work-rail-progress', fraction.toFixed(4));
@@ -89,11 +140,13 @@ if (workList && projectIndex) {
     if (!frame) frame = requestAnimationFrame(update);
   }
 
+  syncPinMode();
   if (visible[0]) select(visible[0]);
   addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule, { passive: true });
+  addEventListener('resize', () => { syncPinMode(); schedule(); }, { passive: true });
   addEventListener('hashchange', schedule);
-  motion.addEventListener('change', schedule);
+  motion.addEventListener('change', () => { syncPinMode(); schedule(); });
+  pinMedia.addEventListener('change', () => { syncPinMode(); schedule(); });
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(list);
 
   if (filters && filterButtons && status) {
