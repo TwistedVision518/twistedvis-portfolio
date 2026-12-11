@@ -106,6 +106,14 @@ em { color: var(--accent); font-style: normal; }
   padding: clamp(2.25rem, 4.2vw, 4.5rem) 0 0;
 }
 .hero-copy, .hero-visual { min-width: 0; }
+.hero-copy {
+  padding: clamp(1.15rem, 2.4vw, 1.85rem);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+}
 .eyebrow, .section-marker {
   color: var(--accent);
   font: 500 .72rem/1.5 var(--mono);
@@ -163,8 +171,12 @@ em { color: var(--accent); font-style: normal; }
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: .4rem 1rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--line);
+  padding: .75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   font: .72rem/1.5 var(--mono);
 }
 .hero-footer > span { color: var(--accent); text-transform: uppercase; letter-spacing: .07em; }
@@ -185,22 +197,6 @@ em { color: var(--accent); font-style: normal; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; }
   .hero h1 { font-size: clamp(2.9rem, 11vw, 5.3rem); }
-  .hero-copy {
-    padding: 1.15rem;
-    border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
-    backdrop-filter: blur(12px) saturate(1.1);
-    -webkit-backdrop-filter: blur(12px) saturate(1.1);
-  }
-  .hero-footer {
-    padding: .75rem .9rem;
-    border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--surface) 76%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
 }
 @media (max-width: 525px) {
   :root { --header-height: 6rem; }
