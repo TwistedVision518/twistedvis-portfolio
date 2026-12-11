@@ -54,7 +54,7 @@ let velocity = 0;
 let ticking = false;
 
 function tick(now: number) {
-  const dt = lastT === 0 ? 16 : clamp(now - lastT, 1, 64);
+  const dt = lastT === 0 ? 16 : clamp(now - lastT, 1, 180);
   const instant = clamp((scrollY - lastY) / dt, -2.5, 2.5);
   lastY = scrollY; lastT = now;
   const rate = Math.abs(instant) > Math.abs(velocity) ? 60 : 220;

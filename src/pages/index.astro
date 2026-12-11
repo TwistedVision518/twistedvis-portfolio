@@ -123,7 +123,10 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
           <a href="#skills">Stack</a>
           <a href="#contact">Contact</a>
         </nav>
-        <a class="header-source" href="https://github.com/TwistedVision518" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <div class="header-actions">
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle Blueprint theme"><i aria-hidden="true"></i><span>BP</span></button>
+          <a class="header-source" href="https://github.com/TwistedVision518" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </header>
 
@@ -224,6 +227,11 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
       </div>
     </footer>
     <FieldTerminal />
+    <div class="mobile-dock" data-mobile-dock hidden>
+      <button type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle Blueprint theme">BP</button>
+      <button type="button" data-open-shell aria-label="Open field shell">~</button>
+      <a href="#top" aria-label="Back to top">↑</a>
+    </div>
     <script src="../scripts/portfolio.ts"></script>
     <script src="../scripts/scroll.ts"></script>
   </body>

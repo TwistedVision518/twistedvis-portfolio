@@ -126,6 +126,28 @@ test('pings the section rail dots on tap and jumps when a rail dot is clicked', 
   await expect(contactStop).toHaveAttribute('data-current', '');
 });
 
+test('toggles Blueprint theme from header, opens quick jump with Ctrl+K, and inspects schematic callouts', async ({ page }) => {
+  await page.goto('/');
+
+  const toggle = page.locator('.site-header [data-theme-toggle]');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'blueprint');
+
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: /field shell/i });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  const liesCapture = page.locator('#lies .signal-node[data-step="1"]');
+  await liesCapture.scrollIntoViewIfNeeded();
+  await liesCapture.click();
+  await expect(page.locator('#lies [data-signal-callout]')).toContainText('Scapy packet capture');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
 

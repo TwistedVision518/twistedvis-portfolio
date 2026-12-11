@@ -5,7 +5,7 @@
       <span class="shell-dot" aria-hidden="true"></span>
       <span id="shell-title">TWISTEDVIS / FIELD SHELL</span>
       <button type="button" class="shell-theme-pill" data-shell-theme title="Toggle Paper / Blueprint theme">PAPER</button>
-      <span class="field-shell-hint">TAB complete · ESC close</span>
+      <span class="field-shell-hint">⌘K / ~ · TAB · ESC</span>
       <button type="button" class="field-shell-close" data-shell-close aria-label="Close field shell">×</button>
     </div>
 
@@ -217,10 +217,14 @@
   const form = shell?.querySelector<HTMLFormElement>('[data-shell-form]');
   const input = shell?.querySelector<HTMLInputElement>('[data-shell-input]');
   const themePill = shell?.querySelector<HTMLButtonElement>('[data-shell-theme]');
-  const openTrigger = document.querySelector<HTMLButtonElement>('[data-open-shell]');
+  const openTriggers = [...document.querySelectorAll<HTMLButtonElement>('[data-open-shell]')];
+  const themeToggles = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')];
+  const mobileDock = document.querySelector<HTMLElement>('[data-mobile-dock]');
   const clockEl = document.querySelector<HTMLElement>('[data-ist-clock]');
   const brand = document.querySelector<HTMLElement>('.brand');
   const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
+
+  if (mobileDock) mobileDock.hidden = false;
 
   // DevTools console easter egg
   console.log(
@@ -252,7 +256,7 @@
     let soundOn = false;
     let audioCtx: AudioContext | null = null;
 
-    const commands = ['help', 'whoami', 'neofetch', 'boot', 'ping', 'ls', 'open', 'wave', 'blueprint', 'sound', 'stats', 'time', 'clear', 'exit'];
+    const commands = ['help', 'whoami', 'neofetch', 'boot', 'ping', 'copy', 'ls', 'open', 'wave', 'blueprint', 'sound', 'stats', 'time', 'clear', 'exit'];
     const projectMap: Record<string, string> = {
       aerodactyl: '#aerodactyl-release',
       'bring-up': '#aerodactyl-bring-up',
@@ -267,9 +271,14 @@
     };
 
     function syncThemePill() {
-      if (!themePill) return;
       const bp = document.documentElement.getAttribute('data-theme') === 'blueprint';
-      themePill.textContent = bp ? 'BLUEPRINT' : 'PAPER';
+      if (themePill) themePill.textContent = bp ? 'BLUEPRINT' : 'PAPER';
+      for (const btn of themeToggles) {
+        btn.setAttribute('aria-pressed', String(bp));
+        const label = btn.querySelector('span');
+        if (label) label.textContent = bp ? 'PAPER' : 'BP';
+        else btn.textContent = bp ? 'PP' : 'BP';
+      }
     }
     syncThemePill();
 
@@ -324,7 +333,7 @@
       lastFocus?.focus();
     }
 
-    function toggleBlueprint() {
+    function toggleBlueprint(triggerWave = false) {
       const active = document.documentElement.getAttribute('data-theme') === 'blueprint';
       if (active) {
         document.documentElement.removeAttribute('data-theme');
@@ -335,6 +344,7 @@
         try { localStorage.setItem('twistedvis-theme', 'blueprint'); } catch {}
         print('Switched to Blueprint Oscilloscope mode (persisted across reloads and /resume/).', 'shell-accent');
       }
+      if (triggerWave) window.dispatchEvent(new CustomEvent('twistedvis:wave-storm'));
       syncThemePill();
     }
 
@@ -378,6 +388,14 @@
           ['64 bytes from 10.2.24.1: icmp_seq=3 ttl=64 time=0.41 ms', ''],
           ['--- aerodactyl.local ping statistics: 3 transmitted, 3 received, 0% packet loss ---', 'shell-accent'],
         ], 110);
+      } else if (cmd === 'copy') {
+        navigator.clipboard?.writeText('pranavpraveen0@gmail.com').then(
+          () => print('Copied pranavpraveen0@gmail.com to clipboard.', 'shell-accent'),
+          () => print('Email: pranavpraveen0@gmail.com')
+        );
+      } else if (cmd === 'resume') {
+        window.location.href = '/resume/';
+        return;
       } else if (cmd === 'ls' || cmd === 'projects') {
         print('aerodactyl/   bring-up/   lies/   zenny/   odysee/   tradingbot/   home   resume');
         print('Tip: run "open lies", "open resume", or "open home" to navigate.', 'shell-muted');
@@ -467,15 +485,25 @@
 
     shell.querySelectorAll('[data-shell-close]').forEach((el) => el.addEventListener('click', closeShell));
 
-    if (openTrigger) {
-      openTrigger.hidden = false;
-      openTrigger.addEventListener('click', () => openShell());
+    for (const btn of openTriggers) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => openShell());
+    }
+
+    for (const btn of themeToggles) {
+      btn.addEventListener('click', () => toggleBlueprint(true));
     }
 
     const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
     let konamiPos = 0;
 
     addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (shell.hidden) openShell('QUICK JUMP READY — try: open lies, copy, blueprint, resume');
+        else closeShell();
+        return;
+      }
       if (e.key === 'Escape' && !shell.hidden) {
         closeShell();
         return;

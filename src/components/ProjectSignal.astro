@@ -5,31 +5,116 @@ interface Props {
 }
 
 const { category, projectId } = Astro.props;
-const diagrams: Record<string, { caption: string; stages: string[] }> = {
-  'aerodactyl-release': { caption: 'Release pipeline', stages: ['Source', 'Build', 'Release'] },
-  'aerodactyl-bring-up': { caption: 'Device layers', stages: ['Kernel', 'Vendor', 'Device'] },
-  lies: { caption: 'Traffic analysis', stages: ['Capture', 'Inspect', 'Export'] },
-  zenny: { caption: 'Recipe workflow', stages: ['Pantry', 'Plan', 'Meals'] },
-  odysee: { caption: 'Install layers', stages: ['Base', 'Services', 'Desktop'] },
-  tradingbot: { caption: 'Testnet order flow', stages: ['Order', 'Validate', 'Send'] },
+const diagrams: Record<string, { caption: string; stages: [string, string][] }> = {
+  'aerodactyl-release': {
+    caption: 'Release pipeline',
+    stages: [
+      ['Source', 'Device & ROM commits packaged per build'],
+      ['Build', 'React + TypeScript release metadata & checks'],
+      ['Release', 'Clear Netlify handoff for flashing Nothing Phone (2a)'],
+    ],
+  },
+  'aerodactyl-bring-up': {
+    caption: 'Device layers',
+    stages: [
+      ['Kernel', 'Kernel bring-up & powerhint tuning for smoother blur'],
+      ['Vendor', 'Hardware blobs, charging control & UDFPS calibration'],
+      ['Device', 'AOSP device trees, haptics & display transitions'],
+    ],
+  },
+  lies: {
+    caption: 'Traffic analysis',
+    stages: [
+      ['Capture', 'Live Scapy packet capture streamed over Socket.IO'],
+      ['Inspect', 'Threat indicators & real-time connection mapping'],
+      ['Export', 'One-click PCAP evidence export for defensive review'],
+    ],
+  },
+  zenny: {
+    caption: 'Recipe workflow',
+    stages: [
+      ['Pantry', 'Tracks ingredients on hand & substitution options'],
+      ['Plan', 'Gemini-backed meal planning, nutrition & budgets'],
+      ['Meals', 'Playful Next.js + Flask interface from pantry to plate'],
+    ],
+  },
+  odysee: {
+    caption: 'Install layers',
+    stages: [
+      ['Base', 'Automated Arch Linux base provisioning script'],
+      ['Services', 'Network, audio, Bluetooth & printer setup in one flow'],
+      ['Desktop', 'Repeatable KDE desktop & app environment'],
+    ],
+  },
+  tradingbot: {
+    caption: 'Testnet order flow',
+    stages: [
+      ['Order', 'Zero-dependency Python CLI for Binance Futures Testnet'],
+      ['Validate', 'Strict MARKET / LIMIT / STOP_MARKET parameter checks'],
+      ['Send', 'Signed API dispatch with request logging & error handling'],
+    ],
+  },
 };
 
 const diagram = diagrams[projectId];
 ---
 
-<div class="project-signal" data-project-signal data-shape={category} data-plate={projectId} aria-hidden="true">
-  <div class="signal-header">
+<div class="project-signal" data-project-signal data-shape={category} data-plate={projectId}>
+  <div class="signal-header" aria-hidden="true">
     <span class="signal-caption">{diagram.caption}</span>
     <span class="signal-ticks"><i></i><i></i><i></i></span>
   </div>
   <div class="signal-assembly">
-    <span class="signal-field"></span>
-    <span class="signal-route"></span>
-    {diagram.stages.map((stage, i) => <span class="signal-node" data-step={i + 1}><span>{stage}</span></span>)}
-    <span class="signal-scan"></span>
+    <span class="signal-field" aria-hidden="true"></span>
+    <span class="signal-route" aria-hidden="true"></span>
+    {diagram.stages.map(([stage, note], i) => (
+      <span
+        class="signal-node"
+        data-step={i + 1}
+        data-stage-note={note}
+        role="button"
+        tabindex="0"
+        aria-label={`${stage}: ${note}`}
+      >
+        <span>{stage}</span>
+      </span>
+    ))}
+    <span class="signal-scan" aria-hidden="true"></span>
   </div>
-  <span class="signal-meter"></span>
+  <p class="signal-callout" data-signal-callout aria-live="polite"></p>
+  <span class="signal-meter" aria-hidden="true"></span>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-project-signal]').forEach((plate) => {
+    const callout = plate.querySelector<HTMLElement>('[data-signal-callout]');
+    const nodes = [...plate.querySelectorAll<HTMLElement>('.signal-node')];
+    if (!callout || !nodes.length) return;
+
+    const show = (node: HTMLElement) => {
+      const label = node.querySelector('span')?.textContent?.trim() ?? '';
+      const note = node.dataset.stageNote ?? '';
+      callout.textContent = `${label} — ${note}`;
+      plate.setAttribute('data-inspecting', '');
+    };
+    const clear = () => {
+      plate.removeAttribute('data-inspecting');
+    };
+
+    for (const node of nodes) {
+      node.addEventListener('pointerenter', () => show(node));
+      node.addEventListener('focus', () => show(node));
+      node.addEventListener('click', () => show(node));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(node); }
+      });
+    }
+    plate.addEventListener('pointerleave', clear);
+    plate.addEventListener('focusout', (e) => {
+      if (!plate.contains(e.relatedTarget as Node | null)) clear();
+    });
+  });
+</script>
 
 <style>
   .project-signal {
@@ -174,6 +259,35 @@ const diagram = diagrams[projectId];
     border: 1px solid currentColor;
     border-radius: var(--radius-sm);
     background: var(--part-face);
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .signal-node:is(:hover, :focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .signal-callout {
+    position: absolute;
+    z-index: 3;
+    inset: auto .55rem .45rem;
+    margin: 0;
+    padding: .3rem .52rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    background: var(--part-face);
+    color: var(--stage-ink);
+    font: .62rem/1.35 var(--mono);
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 200ms var(--ease), transform 220ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .project-signal[data-inspecting] .signal-callout {
+    opacity: .96;
+    transform: translateY(0);
   }
 
   .signal-node > span {
