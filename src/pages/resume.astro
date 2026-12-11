@@ -230,7 +230,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .summary { max-width: 40rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
   .contact-line { display: flex; flex-wrap: wrap; gap: .8rem 1.3rem; margin-top: 1.65rem; color: var(--muted); font-size: .72rem; }
   .contact-line a { color: var(--paper); border-bottom: 1px solid var(--line); }
-  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
   .resume-nav a { display: grid; place-items: center; min-height: 2.85rem; padding: .65rem .35rem; position: relative; color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-nav a + a { border-inline-start: 1px solid var(--line); }
   .resume-nav a:is(:hover, [aria-current]) { color: var(--paper); background: color-mix(in srgb, var(--accent) 10%, transparent); }

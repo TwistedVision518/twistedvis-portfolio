@@ -12,33 +12,119 @@ const home = new URL(sitePages.portfolio.path, site).href;
 const canonical = new URL(path, site).href;
 const image = new URL('/og-image.png', site).href;
 const imageAlt = 'TwistedVis portfolio card. Building close to the metal. Android, Linux, and security work by Pranav Praveen.';
-const profile = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  '@id': `${canonical}#profile`,
-  url: canonical,
-  name: title,
-  description,
-  mainEntity: {
-    '@type': 'Person',
-    '@id': `${home}#person`,
-    name: 'Pranav Praveen',
-    alternateName: 'TwistedVis',
-    url: home,
-    jobTitle: 'Custom ROM maintainer and Linux systems builder',
-    sameAs: ['https://github.com/TwistedVision518', 'https://instagram.com/pranavislost'],
+
+const person = {
+  '@type': 'Person',
+  '@id': `${home}#person`,
+  name: 'Pranav Praveen',
+  alternateName: 'TwistedVis',
+  url: home,
+  email: 'mailto:pranavpraveen0@gmail.com',
+  jobTitle: 'Custom ROM maintainer and Linux systems builder',
+  description: 'Final-year BCA Cyber Security student maintaining custom Android ROMs for Nothing Phone (2a) and 2a Plus, Linux automation, and defensive security tools.',
+  homeLocation: {
+    '@type': 'Place',
+    name: 'Pune, India',
   },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Symbiosis Institute of Computer Studies and Research (SICSR), Pune' },
+    { '@type': 'EducationalOrganization', name: 'Delhi Public School Bangalore East' },
+  ],
+  knowsAbout: [
+    'Android Open Source Project (AOSP)',
+    'Custom Android ROMs',
+    'Linux Kernel & Device Tree Bring-up',
+    'Linux Systems Administration',
+    'Cybersecurity & Network Traffic Analysis',
+    'TypeScript',
+    'React',
+    'Python',
+    'Shell Scripting',
+  ],
+  sameAs: [
+    'https://github.com/TwistedVision518',
+    'https://instagram.com/pranavislost',
+    'https://github.com/LunarisPacman',
+    'https://github.com/Pixelify-AOSP',
+    'https://github.com/Evox-Aerodactyl',
+  ],
 };
+
+const projectsGraph = [
+  { name: 'Project Aerodactyl', url: 'https://project-aerodactyl.netlify.app', codeRepository: 'https://github.com/TwistedVision518/project-aerodactyl', programmingLanguage: ['TypeScript', 'React'], description: 'Interactive custom ROM release hub for Nothing Phone (2a) and 2a Plus.' },
+  { name: 'Aerodactyl bring-up', url: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl', codeRepository: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl', programmingLanguage: ['C++', 'Java', 'Kotlin'], description: 'Device, vendor, kernel, and framework trees for Nothing Phone (2a) and 2a Plus.' },
+  { name: 'L.I.E.S.', url: 'https://github.com/TwistedVision518/L.I.E.S', codeRepository: 'https://github.com/TwistedVision518/L.I.E.S', programmingLanguage: ['Python', 'React'], description: 'Real-time network traffic analyzer and threat detection system with PCAP export.' },
+  { name: 'Zenny', url: 'https://github.com/TwistedVision518/Zenny', codeRepository: 'https://github.com/TwistedVision518/Zenny', programmingLanguage: ['TypeScript', 'Python'], description: 'AI recipe and meal-planning assistant backed by Gemini.' },
+  { name: 'Odysee', url: 'https://github.com/TwistedVision518/Odysee', codeRepository: 'https://github.com/TwistedVision518/Odysee', programmingLanguage: ['Shell'], description: 'Automated Arch Linux desktop and service provisioning script.' },
+  { name: 'TradingBot', url: 'https://github.com/TwistedVision518/TradingBot', codeRepository: 'https://github.com/TwistedVision518/TradingBot', programmingLanguage: ['Python'], description: 'Zero-dependency Binance Futures Testnet CLI with strict order validation.' },
+];
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    url: home,
+    name: 'TwistedVis',
+    alternateName: 'Pranav Praveen Portfolio',
+    description: sitePages.portfolio.description,
+    inLanguage: 'en',
+    author: { '@id': `${home}#person` },
+  },
+  person,
+  {
+    '@type': 'ProfilePage',
+    '@id': `${canonical}#profile`,
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${home}#website` },
+    mainEntity: { '@id': `${home}#person` },
+  },
+];
+
+if (page === 'portfolio') {
+  graph.push({
+    '@type': 'ItemList',
+    '@id': `${home}#projects`,
+    name: 'Selected Work by Pranav Praveen',
+    itemListElement: projectsGraph.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'SoftwareSourceCode',
+        author: { '@id': `${home}#person` },
+        ...item,
+      },
+    })),
+  });
+} else {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: home },
+      { '@type': 'ListItem', position: 2, name: 'Résumé', item: canonical },
+    ],
+  });
+}
+
+const structuredData = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta name="author" content="Pranav Praveen (TwistedVis)" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="theme-color" content="#e9e5d8" />
 <link rel="canonical" href={canonical} />
+<link rel="sitemap" href="/sitemap.xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
 <meta property="og:type" content="profile" />
+<meta property="og:locale" content="en_IN" />
 <meta property="og:site_name" content="TwistedVis" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -53,4 +139,4 @@ const profile = {
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={imageAlt} />
-<script is:inline type="application/ld+json" set:html={JSON.stringify(profile).replaceAll('<', '\\u003c')} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />

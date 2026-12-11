@@ -306,6 +306,22 @@ if (element && nctx) {
     bursts.push({ x: e.clientX, y: e.clientY, age: 0 });
     if (bursts.length > 4) bursts.shift();
   }, { passive: true });
+  addEventListener('twistedvis:wave-storm', () => {
+    if (reduce.matches) return;
+    const spots: [number, number][] = [
+      [w * .5, h * .5],
+      [w * .22, h * .3],
+      [w * .78, h * .35],
+      [w * .3, h * .72],
+      [w * .72, h * .7],
+    ];
+    spots.forEach(([bx, by], idx) => {
+      window.setTimeout(() => {
+        bursts.push({ x: bx, y: by, age: 0 });
+        if (bursts.length > 6) bursts.shift();
+      }, idx * 140);
+    });
+  });
 
   resize();
   start();

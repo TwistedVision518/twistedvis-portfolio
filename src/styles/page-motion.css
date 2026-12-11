@@ -27,6 +27,32 @@ body[data-active-section="contact"] { --section-signal: #9a431b; }
 .hero-continue:is(:hover, :focus-visible) { border-color: var(--signal); background: color-mix(in srgb, var(--signal) 9%, transparent); }
 .hero-continue:is(:hover, :focus-visible) > span { transform: translateY(3px); }
 
+.footer-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+}
+.footer-clock {
+  color: var(--muted);
+  font: .68rem/1.4 var(--mono);
+  letter-spacing: .07em;
+}
+.footer-shell-btn {
+  min-height: 2.2rem;
+  padding: .25rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--paper);
+  font: .68rem/1.4 var(--mono);
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: border-color 200ms, color 200ms;
+}
+.footer-shell-btn:is(:hover, :focus-visible) { border-color: var(--section-signal); color: var(--section-signal); }
+
 .footer-return {
   display: inline-flex;
   min-height: 2.75rem;

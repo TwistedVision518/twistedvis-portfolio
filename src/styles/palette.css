@@ -13,3 +13,15 @@
   --radius-md: .55rem;
   --radius-lg: .8rem;
 }
+
+:root[data-theme="blueprint"] {
+  --ink: #0f1b24;
+  --surface: #152430;
+  --paper: #e6f1f7;
+  --muted: #93b0c4;
+  --line: #2d4b61;
+  --accent: #6ce5ff;
+  --accent-hover: #a5f0ff;
+  --signal: #6ce5ff;
+  --forest: #0a141c;
+}

@@ -74,8 +74,12 @@
   top: calc(var(--header-height) + 1.25rem);
   align-self: start;
   min-width: 0;
-  padding: 1rem 0 0;
+  padding: 1rem .75rem .75rem;
   border-top: 1px solid var(--paper);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .project-index p {
@@ -194,7 +198,9 @@
   padding: clamp(1.1rem, 2.6vw, 2.4rem);
   border-block-start-color: var(--paper);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .work-card-main {

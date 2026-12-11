@@ -1,6 +1,7 @@
 ---
 import PageBackground from '../components/PageBackground.astro';
 import ContactPanel from '../components/ContactPanel.astro';
+import FieldTerminal from '../components/FieldTerminal.astro';
 import SystemTrace from '../components/SystemTrace.astro';
 import ProjectSignal from '../components/ProjectSignal.astro';
 import PortfolioDetails from '../components/PortfolioDetails.astro';
@@ -216,8 +217,13 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
 
     <footer class="site-footer section-shell" data-reveal>
       <span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis</span>
-      <a class="footer-return" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      <div class="footer-meta">
+        <span class="footer-clock" data-ist-clock hidden></span>
+        <button type="button" class="footer-shell-btn" data-open-shell hidden>[~] shell</button>
+        <a class="footer-return" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </footer>
+    <FieldTerminal />
     <script src="../scripts/portfolio.ts"></script>
     <script src="../scripts/scroll.ts"></script>
   </body>

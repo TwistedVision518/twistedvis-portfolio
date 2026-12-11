@@ -442,7 +442,9 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--line);
     border-block-start: 2px solid var(--paper);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .profile-notes > p {
@@ -623,7 +625,9 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--line);
     border-block-start: 2px solid var(--module-tone);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     transition: border-color .25s, background-color .25s;
   }
 

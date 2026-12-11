@@ -1,0 +1,21 @@
+{
+  "name": "Pranav Praveen (TwistedVis)",
+  "short_name": "TwistedVis",
+  "description": "Custom Android ROMs, Linux systems automation, and defensive security tools by Pranav Praveen.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e9e5d8",
+  "theme_color": "#e9e5d8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

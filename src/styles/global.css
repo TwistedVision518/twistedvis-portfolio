@@ -52,7 +52,9 @@ em { color: var(--accent); font-style: normal; }
   top: 0;
   z-index: 5;
   border-bottom: 1px solid var(--line);
-  background: var(--ink);
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
   border-top: 3px solid var(--forest);
 }
 

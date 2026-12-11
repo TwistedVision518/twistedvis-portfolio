@@ -68,6 +68,40 @@ test('inspects stack tools and updates the project reference link', async ({ pag
   await expect(bench.locator('[data-bench-link]')).toHaveAttribute('href', '#lies');
 });
 
+test('opens the field shell easter egg, runs commands, and toggles blueprint mode', async ({ page }) => {
+  await page.goto('/');
+
+  await page.keyboard.press('Backquote');
+  const dialog = page.getByRole('dialog', { name: /field shell/i });
+  await expect(dialog).toBeVisible();
+
+  const input = dialog.getByLabel('Terminal command');
+  await input.fill('neofetch');
+  await input.press('Enter');
+  await expect(dialog).toContainText('Nothing Phone (2a)');
+
+  await input.fill('blueprint');
+  await input.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint');
+
+  await input.fill('blueprint');
+  await input.press('Enter');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'blueprint');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('exposes complete SEO metadata and structured data graph', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
+  await expect(page.locator('link[rel="sitemap"]')).toHaveAttribute('href', '/sitemap.xml');
+
+  const graph = await page.locator('script[type="application/ld+json"]').evaluate((el) => JSON.parse(el.textContent || '{}')['@graph']);
+  const types = graph.map((item: { '@type': string }) => item['@type']);
+  expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfilePage', 'ItemList']));
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
 
