@@ -1,3 +1,18 @@
+import { execSync } from 'node:child_process';
+
+function readRev() {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'v2.9';
+  }
+}
+
+export const buildInfo = {
+  rev: readRev(),
+  date: new Date().toISOString().split('T')[0],
+};
+
 export const sitePages = {
   portfolio: {
     path: '/',

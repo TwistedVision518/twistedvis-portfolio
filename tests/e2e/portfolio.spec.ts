@@ -148,6 +148,22 @@ test('toggles Blueprint theme from header, opens quick jump with Ctrl+K, and ins
   await expect(page.locator('#lies [data-signal-callout]')).toContainText('Scapy packet capture');
 });
 
+test('updates hero HUD tag, prefills contact topic subject, and serves custom 404 page', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('[data-stage="2"]').click();
+  await expect(page.locator('[data-trace-hud]')).toContainText('03 ·');
+
+  const linuxTopic = page.getByRole('button', { name: 'Linux & Security', exact: true });
+  await linuxTopic.scrollIntoViewIfNeeded();
+  await linuxTopic.click();
+  await expect(page.locator('[data-email-cta]')).toHaveAttribute('href', /subject=Linux/);
+
+  await page.goto('/404');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Route not found');
+  await expect(page.getByRole('link', { name: /Return home/i })).toHaveAttribute('href', '/');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
 

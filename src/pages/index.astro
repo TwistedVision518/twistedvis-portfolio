@@ -6,6 +6,7 @@ import SystemTrace from '../components/SystemTrace.astro';
 import ProjectSignal from '../components/ProjectSignal.astro';
 import PortfolioDetails from '../components/PortfolioDetails.astro';
 import SeoHead from '../components/SeoHead.astro';
+import { buildInfo } from '../data/site';
 import '../styles/fonts.css';
 import '../styles/palette.css';
 import '../styles/global.css';
@@ -219,7 +220,7 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
     </main>
 
     <footer class="site-footer section-shell" data-reveal>
-      <span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis</span>
+      <span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis · <span class="footer-rev">REV {buildInfo.rev} · {buildInfo.date}</span></span>
       <div class="footer-meta">
         <span class="footer-clock" data-ist-clock hidden></span>
         <button type="button" class="footer-shell-btn" data-open-shell hidden>[~] shell</button>

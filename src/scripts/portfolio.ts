@@ -51,6 +51,40 @@ const copyEmail = document.querySelector<HTMLButtonElement>('[data-copy-email]')
 const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
 const email = copyEmail?.dataset.copyEmail;
 
+function showToast(message: string) {
+  let toast = document.querySelector<HTMLElement>('[data-copy-toast]');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'copy-toast';
+    toast.setAttribute('data-copy-toast', '');
+    toast.setAttribute('aria-hidden', 'true');
+    document.body.append(toast);
+  }
+  toast.textContent = message;
+  toast.setAttribute('data-open', '');
+  window.clearTimeout(Number(toast.dataset.timer || 0));
+  toast.dataset.timer = String(window.setTimeout(() => toast?.removeAttribute('data-open'), 2400));
+}
+
+addEventListener('twistedvis:toast', (event) => {
+  const detail = (event as CustomEvent<string>).detail;
+  if (detail) showToast(detail);
+});
+
+const topicGroup = document.querySelector<HTMLElement>('[data-contact-topics]');
+const emailCta = document.querySelector<HTMLAnchorElement>('[data-email-cta]');
+if (topicGroup && emailCta && email) {
+  topicGroup.hidden = false;
+  const topicButtons = [...topicGroup.querySelectorAll<HTMLButtonElement>('[data-topic-subject]')];
+  const applyTopic = (btn: HTMLButtonElement) => {
+    for (const item of topicButtons) item.setAttribute('aria-pressed', String(item === btn));
+    const subject = btn.dataset.topicSubject;
+    emailCta.href = subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : `mailto:${email}`;
+  };
+  if (topicButtons[0]) applyTopic(topicButtons[0]);
+  topicButtons.forEach((btn) => btn.addEventListener('click', () => applyTopic(btn)));
+}
+
 if (copyEmail && copyStatus && email && navigator.clipboard) {
   copyEmail.hidden = false;
   copyEmail.addEventListener('click', async () => {
@@ -60,6 +94,7 @@ if (copyEmail && copyStatus && email && navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(email);
       copyStatus.textContent = 'Email address copied.';
+      showToast(`EMAIL COPIED · ${email}`);
 
       const center = document.querySelector('.contact-orbit-center');
       const orbit = document.querySelector<HTMLElement>('.contact-orbit');

@@ -1,4 +1,7 @@
-<div class="field-shell" data-field-shell hidden role="dialog" aria-modal="true" aria-labelledby="shell-title">
+---
+import { buildInfo } from '../data/site';
+---
+<div class="field-shell" data-field-shell data-build-rev={`${buildInfo.rev} · ${buildInfo.date}`} hidden role="dialog" aria-modal="true" aria-labelledby="shell-title">
   <div class="field-shell-backdrop" data-shell-close></div>
   <div class="field-shell-window" data-shell-window>
     <div class="field-shell-bar">
@@ -363,6 +366,7 @@
       } else if (cmd === 'whoami') {
         print('Pranav Praveen (TwistedVis) — BCA Cyber Security @ Symbiosis SICSR, Pune. Custom Android ROMs, Linux tools, and defensive security.');
       } else if (cmd === 'neofetch') {
+        const rev = shell!.dataset.buildRev || 'v2.9';
         print([
           '  _______        __   __  __',
           ' /_  __/ | /| / / /__/ / / /  twistedvis@aerodactyl',
@@ -370,7 +374,7 @@
           ' /_/   |__/|__/ /__/\\____/    OS: AOSP / Arch Linux',
           '                              Device: Nothing Phone (2a) + 2a Plus',
           '  Stack: C++ · Kotlin · Py    Location: Bengaluru -> Pune',
-          '         TypeScript · Shell   Focus: Close to the metal.',
+          `         TypeScript · Shell   Build: REV ${rev}`,
         ].join('\n'), 'shell-accent', true);
       } else if (cmd === 'boot') {
         streamLines([
@@ -390,7 +394,10 @@
         ], 110);
       } else if (cmd === 'copy') {
         navigator.clipboard?.writeText('pranavpraveen0@gmail.com').then(
-          () => print('Copied pranavpraveen0@gmail.com to clipboard.', 'shell-accent'),
+          () => {
+            print('Copied pranavpraveen0@gmail.com to clipboard.', 'shell-accent');
+            window.dispatchEvent(new CustomEvent('twistedvis:toast', { detail: 'EMAIL COPIED · pranavpraveen0@gmail.com' }));
+          },
           () => print('Email: pranavpraveen0@gmail.com')
         );
       } else if (cmd === 'resume') {

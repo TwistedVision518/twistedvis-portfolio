@@ -1,5 +1,10 @@
 ---
 const email = 'pranavpraveen0@gmail.com';
+const topics = [
+  { label: 'Android / AOSP', subject: 'Android / AOSP collaboration' },
+  { label: 'Linux & Security', subject: 'Linux & security tooling' },
+  { label: 'General', subject: 'Hello from twistedvis-portfolio' },
+];
 ---
 
 <section class="contact section-shell page-section" id="contact" aria-labelledby="contact-title">
@@ -8,8 +13,15 @@ const email = 'pranavpraveen0@gmail.com';
       <p class="section-marker">Contact</p>
       <h2 id="contact-title">Have a system<br /><em>worth tuning?</em></h2>
       <p>I’m interested in open source, platform work, Linux, and security. If you’re working on something in that space, I’d like to hear about it.</p>
+      <div class="contact-topics" data-contact-topics hidden role="group" aria-label="Email topic">
+        {topics.map((topic, i) => (
+          <button type="button" class="topic-chip" data-topic-subject={topic.subject} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {topic.label}
+          </button>
+        ))}
+      </div>
       <div class="contact-actions">
-        <a class="button button-primary" href={`mailto:${email}`}>Email Pranav <span aria-hidden="true">↗</span></a>
+        <a class="button button-primary" data-email-cta href={`mailto:${email}`}>Email Pranav <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="/resume/">View résumé <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -79,6 +91,29 @@ const email = 'pranavpraveen0@gmail.com';
   .contact-intro h2 { font-size: clamp(2.55rem, 5.8vw, 5.25rem); }
   .contact-intro .button-primary { color: var(--ink); background: var(--accent); }
   .contact-intro .button-primary:hover { background: var(--accent-hover); }
+
+  .contact-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: 1.15rem;
+  }
+  .contact-topics[hidden] { display: none; }
+  .topic-chip {
+    min-height: 2.1rem;
+    padding: .24rem .62rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(0, 0, 0, .18);
+    color: var(--muted);
+    font: .68rem/1.2 var(--mono);
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: border-color 180ms, color 180ms, background-color 180ms, transform 180ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .topic-chip:hover { border-color: var(--accent); color: var(--paper); transform: translateY(-1px); }
+  .topic-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent); }
+  .topic-chip:active { transform: scale(.96); }
 
   .contact-channel {
     min-width: 0;

@@ -25,6 +25,7 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
       <div class="trace-cursor">
         <i class="trace-dial-wave" data-dial-wave></i>
         <i class="trace-dial-wave trace-dial-wave--echo" data-dial-echo></i>
+        <span class="trace-hud" data-trace-hud>01 · {initial.label}</span>
       </div>
     </div>
     <span class="trace-plate-caption">Illustrative board</span>
@@ -87,6 +88,7 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
     let readout = readouts[0];
     const stateLabel = trace.querySelector<HTMLElement>('[data-state-label]')!;
     const count = trace.querySelector<HTMLElement>('[data-count]')!;
+    const hud = trace.querySelector<HTMLElement>('[data-trace-hud]');
     const play = trace.querySelector<HTMLButtonElement>('[data-play]')!;
     const replay = trace.querySelector<HTMLButtonElement>('[data-replay]')!;
     const announcement = trace.querySelector<HTMLElement>('[data-announcement]')!;
@@ -128,8 +130,14 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
     function renderStage(direction: number) {
       const stage = systemTrace[index];
       trace!.dataset.tone = stage.tone;
-      trace!.style.setProperty('--trace-x', nodes[index].style.getPropertyValue('--target-x'));
-      trace!.style.setProperty('--trace-y', nodes[index].style.getPropertyValue('--target-y'));
+      const tx = nodes[index].style.getPropertyValue('--target-x');
+      const ty = nodes[index].style.getPropertyValue('--target-y');
+      trace!.style.setProperty('--trace-x', tx);
+      trace!.style.setProperty('--trace-y', ty);
+      if (hud) {
+        hud.textContent = `${String(index + 1).padStart(2, '0')} · ${stage.label}`;
+        hud.toggleAttribute('data-flip', parseFloat(tx) > 60);
+      }
       scrubber.value = String(index + 1);
       scrubber.setAttribute('aria-valuetext', `${index + 1} of ${systemTrace.length}, ${stage.label}`);
       count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(systemTrace.length).padStart(2, '0')}`;
@@ -359,6 +367,30 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
   .trace-cursor::before { content: ''; }
   .trace-dial-wave { opacity: 0; }
   .trace-dial-wave--echo { border-style: dashed; }
+  .trace-hud {
+    position: absolute;
+    left: calc(100% + .45rem);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: .16rem .42rem;
+    border: 1px solid var(--tone);
+    border-radius: 3px;
+    background: rgba(14, 22, 18, .86);
+    color: var(--tone);
+    font: .58rem/1.2 var(--mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .trace-hud[data-flip] {
+    left: auto;
+    right: calc(100% + .45rem);
+  }
+  :global(:root[data-theme="blueprint"]) .trace-hud {
+    background: rgba(8, 20, 32, .88);
+  }
+
   .trace-plate-caption {
     position: absolute;
     pointer-events: none;
