@@ -1,6 +1,6 @@
-/* Site-wide field-manual background: continuous interactive topographic /
-   oscilloscope contour lines that flow smoothly, bend around the cursor,
-   carry traveling telemetry pulses, and ripple on click. Matte ink on paper. */
+/* Site-wide field-manual background: silk-smooth interactive topographic /
+   oscilloscope contour lines with frame-rate-independent inertia, smooth
+   elastic cursor parting, traveling telemetry pulses, and eased click ripples. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
@@ -18,9 +18,10 @@ const nctx = element?.getContext('2d');
 if (element && nctx) {
   const canvas = element;
   let w = 0, h = 0, dpr = 1;
-  const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false };
+  const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false, strength: 0 };
   const tint = [...tones.top] as [number, number, number];
-  let scrollY = scrollY0();
+  let scrollRaw = scrollY0();
+  let scrollSmooth = scrollRaw;
   let velocity = 0;
   let last = performance.now();
   let raf = 0;
@@ -32,7 +33,6 @@ if (element && nctx) {
   let pulses: Pulse[] = [];
 
   function scrollY0() { return window.scrollY || 0; }
-
   function lineCount() { return w < 640 ? 9 : 13; }
 
   function resize() {
@@ -42,53 +42,70 @@ if (element && nctx) {
     pulses = Array.from({ length: Math.min(8, Math.ceil(total * .6)) }, (_, i) => ({
       line: (i * 2) % total,
       u: (i / 8) % 1,
-      speed: .045 + (i % 3) * .018,
+      speed: .038 + (i % 3) * .014,
       dir: i % 2 === 0 ? 1 : -1,
     }));
     if (reduce.matches) frame(performance.now(), true);
   }
 
   const rgba = (c: number[], a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+  const damp = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+  const easeOut = (x: number) => 1 - Math.pow(1 - x, 2.4);
 
   function sampleY(x: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number) {
     const nx = x / Math.max(1, w);
-    const primary = Math.sin(nx * Math.PI * 2.4 + t * .75 + lineIdx * .58 + scrollShift) * 20;
-    const harmonic = Math.cos(nx * Math.PI * 5.1 - t * .52 + lineIdx * 1.15) * 8.5;
-    const ridge = Math.sin(nx * Math.PI * 1.2 + t * .28 - lineIdx * .32) * 14;
-    const shear = Math.max(-22, Math.min(22, vel * .45)) * Math.sin(nx * Math.PI + lineIdx * .4);
+    const primary = Math.sin(nx * Math.PI * 2.2 + t * .62 + lineIdx * .55 + scrollShift) * 20;
+    const harmonic = Math.cos(nx * Math.PI * 4.4 - t * .42 + lineIdx * 1.05) * 7.5;
+    const ridge = Math.sin(nx * Math.PI * 1.1 + t * .24 - lineIdx * .3) * 14;
+    const shear = Math.max(-24, Math.min(24, vel * .5)) * Math.sin(nx * Math.PI + lineIdx * .38);
 
     let y = baseY + primary + harmonic + ridge + shear;
     let focus = 0;
 
-    // Magnetic cursor displacement: smoothly parts contour lines around pointer.
-    if (pointer.active) {
+    // Smooth elastic cursor parting with eased entry/exit strength.
+    if (pointer.strength > .003) {
       const dx = x - pointer.x;
       const dy = y - pointer.y;
       const dist = Math.hypot(dx, dy);
-      const radius = 270;
+      const radius = 300;
       if (dist < radius) {
-        const pull = Math.cos((dist / radius) * Math.PI * .5);
-        const push = pull * pull;
-        y += Math.tanh(dy / 38) * push * 62;
+        const u = Math.cos((dist / radius) * Math.PI * .5);
+        const smoothFalloff = u * u * (3 - 2 * u); // smoothstep-like C1 curve
+        const push = smoothFalloff * pointer.strength;
+        y += Math.tanh(dy / 48) * push * 64;
         focus = Math.max(focus, push);
       }
     }
 
-    // Radial click wavefront physically ripples through every contour line.
+    // Eased radial click wavefront rippling smoothly through every contour line.
     for (const b of bursts) {
       const dx = x - b.x;
       const dy = y - b.y;
       const dist = Math.hypot(dx, dy);
-      const front = 28 + b.age * 620;
+      const front = 28 + easeOut(b.age) * 640;
       const band = Math.abs(dist - front);
-      if (band < 75) {
-        const wave = Math.cos((band / 75) * Math.PI * .5) * (1 - b.age);
-        y += Math.tanh(dy / 34) * wave * 34;
+      if (band < 90) {
+        const u = Math.cos((band / 90) * Math.PI * .5);
+        const fade = Math.pow(1 - b.age, 1.35);
+        const wave = u * u * fade;
+        y += Math.tanh(dy / 42) * wave * 36;
         focus = Math.max(focus, wave * .95);
       }
     }
 
     return { y, focus };
+  }
+
+  function strokeSmoothRun(c: CanvasRenderingContext2D, pts: { x: number; y: number }[]) {
+    if (pts.length < 2) return;
+    c.moveTo(pts[0].x, pts[0].y);
+    for (let k = 1; k < pts.length - 1; k++) {
+      const midX = (pts[k].x + pts[k + 1].x) * .5;
+      const midY = (pts[k].y + pts[k + 1].y) * .5;
+      c.quadraticCurveTo(pts[k].x, pts[k].y, midX, midY);
+    }
+    const lastPt = pts[pts.length - 1];
+    c.lineTo(lastPt.x, lastPt.y);
   }
 
   function draw(dt: number, now: number, staticFrame: boolean) {
@@ -97,14 +114,14 @@ if (element && nctx) {
     c.clearRect(0, 0, w, h);
 
     const t = staticFrame ? 0 : now * .001;
-    const scrollShift = scrollY * .0016;
+    const scrollShift = scrollSmooth * .0015;
     const total = lineCount();
-    const stepX = w < 640 ? 22 : 26;
+    const stepX = w < 640 ? 18 : 16;
     const cols = Math.ceil(w / stepX) + 1;
     const padY = h * .07;
     const spanY = h - padY * 2;
 
-    // Subtle vertical drafting meridian lines (architectural reference grid)
+    // Subtle vertical architectural meridians
     const meridians = w < 640 ? 4 : 7;
     c.lineWidth = 1;
     c.strokeStyle = rgba(ink, .065);
@@ -116,7 +133,10 @@ if (element && nctx) {
     }
     c.stroke();
 
-    // Draw continuous flowing topographic contour lines
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    // Continuous smooth topographic contour curves
     for (let i = 0; i < total; i++) {
       const baseY = padY + (spanY / Math.max(1, total - 1)) * i;
       const isAccentLine = i % 3 === 1;
@@ -128,45 +148,38 @@ if (element && nctx) {
         pts.push({ x, y, focus });
       }
 
-      // Base continuous contour curve
+      // Base contour spline
       c.beginPath();
-      c.moveTo(pts[0].x, pts[0].y);
-      for (let k = 1; k < pts.length - 1; k++) {
-        const midX = (pts[k].x + pts[k + 1].x) * .5;
-        const midY = (pts[k].y + pts[k + 1].y) * .5;
-        c.quadraticCurveTo(pts[k].x, pts[k].y, midX, midY);
-      }
-      const lastPt = pts[pts.length - 1];
-      c.lineTo(lastPt.x, lastPt.y);
-
+      strokeSmoothRun(c, pts);
       c.lineWidth = isAccentLine ? 1.45 : 1.15;
       c.strokeStyle = isAccentLine ? rgba(tint, .34) : rgba(ink, .2);
       c.stroke();
 
-      // Highlighted active arc where cursor or click wavefront bends the contour
-      let drawingHot = false;
-      c.lineWidth = 2.05;
+      // Smoothly splined active highlight segments
+      c.lineWidth = 2.0;
       c.strokeStyle = rgba(tint, .72);
       c.beginPath();
+      let run: { x: number; y: number }[] = [];
       for (let k = 0; k < pts.length; k++) {
         const pt = pts[k];
-        if (pt.focus > .14) {
-          if (!drawingHot) { c.moveTo(pt.x, pt.y); drawingHot = true; }
-          else { c.lineTo(pt.x, pt.y); }
-        } else {
-          drawingHot = false;
+        if (pt.focus > .12) {
+          run.push(pt);
+        } else if (run.length) {
+          strokeSmoothRun(c, run);
+          run = [];
         }
       }
+      if (run.length) strokeSmoothRun(c, run);
       c.stroke();
 
-      // Survey tick marks along displaced segments
-      c.lineWidth = 1.15;
-      c.strokeStyle = rgba(tint, .55);
+      // Survey ticks along displaced arc
+      c.lineWidth = 1.1;
+      c.strokeStyle = rgba(tint, .5);
       c.beginPath();
-      for (let k = 1; k < pts.length - 1; k += 2) {
+      for (let k = 1; k < pts.length - 1; k += 3) {
         const pt = pts[k];
         if (pt.focus > .32) {
-          const tick = 3.5 + pt.focus * 5;
+          const tick = 3 + pt.focus * 4.8;
           c.moveTo(pt.x, pt.y - tick);
           c.lineTo(pt.x, pt.y + tick);
         }
@@ -174,49 +187,48 @@ if (element && nctx) {
       c.stroke();
     }
 
-    // Traveling telemetry signal pulses riding along the contour lines
+    // Traveling telemetry pulses gliding smoothly along the contours
     if (!staticFrame) {
       for (const p of pulses) {
         p.u += p.speed * p.dir * (dt / 1000);
-        if (p.u > 1.04) p.u = -.04;
-        if (p.u < -.04) p.u = 1.04;
+        if (p.u > 1.05) p.u = -.05;
+        if (p.u < -.05) p.u = 1.05;
 
         const baseY = padY + (spanY / Math.max(1, total - 1)) * p.line;
         const px = p.u * w;
-        const head = sampleY(px, baseY, p.line, t, scrollShift, velocity);
-
-        // Tapered ink tail following the contour curve
-        c.beginPath();
-        c.moveTo(px, head.y);
-        for (let s = 1; s <= 6; s++) {
-          const tx = px - p.dir * s * 14;
+        const tailPts: { x: number; y: number }[] = [];
+        for (let s = 0; s <= 8; s++) {
+          const tx = px - p.dir * s * 10;
           const tp = sampleY(tx, baseY, p.line, t, scrollShift, velocity);
-          c.lineTo(tx, tp.y);
+          tailPts.push({ x: tx, y: tp.y });
         }
-        c.lineWidth = 2.2;
+
+        c.beginPath();
+        strokeSmoothRun(c, tailPts);
+        c.lineWidth = 2.1;
         c.strokeStyle = rgba(tint, .65);
         c.stroke();
 
-        // Crisp square/circle signal node
+        const head = tailPts[0];
         c.fillStyle = rgba(tint, .9);
         c.beginPath();
-        c.arc(px, head.y, 2.8, 0, 7);
+        c.arc(head.x, head.y, 2.8, 0, 7);
         c.fill();
 
-        c.strokeStyle = rgba(ink, .55);
+        c.strokeStyle = rgba(ink, .52);
         c.lineWidth = 1.1;
         c.beginPath();
-        c.arc(px, head.y, 6, 0, 7);
+        c.arc(head.x, head.y, 6, 0, 7);
         c.stroke();
       }
     }
 
-    // Click drafting rings
+    // Eased click drafting rings
     for (const b of bursts) {
-      const r = 28 + b.age * 620;
-      const alpha = Math.max(0, (1 - b.age) * .65);
+      const r = 28 + easeOut(b.age) * 640;
+      const alpha = Math.max(0, Math.pow(1 - b.age, 1.4) * .62);
       c.strokeStyle = rgba(tint, alpha);
-      c.lineWidth = 1.4;
+      c.lineWidth = 1.35;
       c.setLineDash([6, 6]);
       c.beginPath();
       c.arc(b.x, b.y, r, 0, 7);
@@ -224,12 +236,12 @@ if (element && nctx) {
       c.setLineDash([]);
     }
 
-    // Pointer drafting crosshair reticle
-    if (pointer.active && !staticFrame) {
+    // Softly fading pointer drafting reticle
+    if (pointer.strength > .02 && !staticFrame) {
       const { x, y } = pointer;
       const r = 14;
       const arm = 5;
-      c.strokeStyle = rgba(tint, .62);
+      c.strokeStyle = rgba(tint, .6 * pointer.strength);
       c.lineWidth = 1.25;
       c.beginPath();
       c.moveTo(x - r, y - r + arm); c.lineTo(x - r, y - r); c.lineTo(x - r + arm, y - r);
@@ -241,18 +253,29 @@ if (element && nctx) {
   }
 
   function frame(now: number, once = false) {
-    const dt = Math.min(48, now - last); last = now;
+    const dt = Math.min(48, Math.max(1, now - last)); last = now;
     const sy = scrollY0();
-    velocity += ((sy - scrollY) / Math.max(dt, 1) * 16 - velocity) * .18;
-    scrollY = sy;
+    const instVel = ((sy - scrollRaw) / dt) * 16;
+    scrollRaw = sy;
+
+    // Frame-rate-independent exponential damping for liquid-smooth motion.
+    scrollSmooth += (sy - scrollSmooth) * damp(dt, 110);
+    velocity += (instVel - velocity) * damp(dt, 140);
+    if (Math.abs(velocity) < .005 && Math.abs(instVel) === 0) velocity = 0;
 
     const section = document.body.dataset.activeSection || 'top';
     const target = tones[section] || tones.top;
-    for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * .05;
+    const tintStep = damp(dt, 320);
+    for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * tintStep;
 
-    pointer.x += (pointer.tx - pointer.x) * .22;
-    pointer.y += (pointer.ty - pointer.y) * .22;
-    for (const b of bursts) b.age += dt / 1100;
+    const ptrStep = damp(dt, 85);
+    pointer.x += (pointer.tx - pointer.x) * ptrStep;
+    pointer.y += (pointer.ty - pointer.y) * ptrStep;
+    const targetStrength = pointer.active ? 1 : 0;
+    pointer.strength += (targetStrength - pointer.strength) * damp(dt, 180);
+    if (pointer.strength < .002 && !pointer.active) pointer.strength = 0;
+
+    for (const b of bursts) b.age += dt / 1250;
     while (bursts.length && bursts[0].age >= 1) bursts.shift();
 
     draw(dt, now, once);
@@ -274,7 +297,7 @@ if (element && nctx) {
   reduce.addEventListener('change', start);
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    if (!pointer.active) { pointer.x = e.clientX; pointer.y = e.clientY; }
+    if (!pointer.active && pointer.strength < .05) { pointer.x = e.clientX; pointer.y = e.clientY; }
     pointer.tx = e.clientX; pointer.ty = e.clientY; pointer.active = true;
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { pointer.active = false; });
