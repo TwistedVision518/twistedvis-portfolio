@@ -31,6 +31,7 @@ if (workList && projectIndex) {
     if (!pinMedia.matches) {
       for (const project of projects) {
         project.style.removeProperty('--diagram-entry');
+        project.style.removeProperty('--diagram-exit');
         const labels = stageLabels.get(project) ?? [];
         const total = labels.length || 3;
         project.dataset.stage = String(total);
@@ -119,6 +120,10 @@ if (workList && projectIndex) {
         const project = visible[index];
         const entry = entries[index];
         project.style.setProperty('--diagram-entry', entry.toFixed(3));
+        if (pinned) {
+          const departing = boxes[index].bottom < height * .55 ? clamp((height * .55 - boxes[index].bottom) / (height * .35)) : 0;
+          project.style.setProperty('--diagram-exit', departing.toFixed(3));
+        }
         const labels = stageLabels.get(project) ?? [];
         const total = labels.length || 3;
         const stage = entry < .34 ? 1 : entry < .67 ? 2 : total;

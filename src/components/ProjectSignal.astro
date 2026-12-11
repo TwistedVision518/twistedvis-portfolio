@@ -260,6 +260,10 @@ const diagram = diagrams[projectId];
   @media (prefers-reduced-motion: no-preference) {
     :global(.work-item:is(:focus-within, :target)) .project-signal { --diagram-entry: 1; }
 
+    .signal-assembly {
+      background-position: calc(var(--diagram-entry, 1) * -14px) 0;
+    }
+
     .signal-field {
       scale: calc(.88 + .12 * var(--diagram-entry, 1));
       transition: opacity 240ms var(--ease);
@@ -274,8 +278,8 @@ const diagram = diagrams[projectId];
     .signal-node {
       --locked: clamp(0, calc(var(--diagram-entry, 1) * 2.1 - var(--order, 0)), 1);
       transform: translate(calc((1 - var(--locked)) * var(--part-x, 0px)), calc((1 - var(--locked)) * var(--part-y, 18px))) scale(calc(.88 + .12 * var(--locked)));
-      opacity: calc(.16 + var(--locked) * .84);
-      transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
+      opacity: calc(.22 + var(--locked) * .78);
+      transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease), outline-offset 240ms var(--ease);
     }
 
     .signal-node:nth-of-type(3) { --order: .04; --part-x: -22px; --part-y: 16px; }
@@ -283,12 +287,20 @@ const diagram = diagrams[projectId];
     .signal-node:nth-of-type(5) { --order: .95; --part-x: 22px; --part-y: -18px; }
     :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node { --part-x: 0px; }
 
+    :global(.work-item[data-stage="1"]) .signal-node[data-step="2"],
+    :global(.work-item[data-stage="1"]) .signal-node[data-step="3"],
+    :global(.work-item[data-stage="2"]) .signal-node[data-step="3"] {
+      border-style: dashed;
+    }
+
     :global(.work-item[data-stage="1"]) .signal-node[data-step="1"],
     :global(.work-item[data-stage="2"]) .signal-node[data-step="2"],
     :global(.work-item[data-stage="3"]) .signal-node[data-step="3"] {
       background: var(--stage-ink);
       border-color: var(--stage-ink);
       color: var(--part-face);
+      outline: 1px solid currentColor;
+      outline-offset: 3px;
     }
 
     :global(.work-item[data-stage="1"]) .signal-node[data-step="1"] span,
@@ -296,10 +308,6 @@ const diagram = diagrams[projectId];
     :global(.work-item[data-stage="3"]) .signal-node[data-step="3"] span {
       color: var(--part-face);
       font-weight: 600;
-    }
-
-    .project-signal[data-plate="aerodactyl-release"] .signal-node[data-step] {
-      transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
     }
 
     .signal-scan {

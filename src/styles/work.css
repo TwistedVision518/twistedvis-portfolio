@@ -371,12 +371,30 @@
 
 @media (min-width: 960px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
   .work-list[data-pin] .work-item {
-    min-height: clamp(46rem, 118vh, 66rem);
+    min-height: clamp(40rem, 98vh, 54rem);
   }
 
   .work-list[data-pin] .work-pin {
     position: sticky;
     top: calc(var(--header-height) + 2.25rem);
+    opacity: calc(1 - var(--diagram-exit, 0) * .28);
+  }
+
+  .work-list[data-pin] .work-pin-bar {
+    position: relative;
+    padding-bottom: .5rem;
+    margin-bottom: .7rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  }
+
+  .work-list[data-pin] .work-pin-bar::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1.5px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(var(--diagram-entry, 0));
+    content: '';
   }
 
   .work-list[data-pin] .work-item[data-current] .work-readout {
