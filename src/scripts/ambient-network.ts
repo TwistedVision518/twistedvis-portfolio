@@ -32,6 +32,7 @@ uniform float u_time;
 uniform float u_scroll;
 uniform float u_vel;
 uniform vec2 u_ptr;
+uniform vec2 u_ptr_raw;
 uniform float u_ptr_s;
 uniform vec3 u_tint;
 uniform vec3 u_ink;
@@ -80,28 +81,34 @@ void main() {
       float dist = length(d);
       float front = 24.0 + easeOut(b.z) * 880.0;
       float band = abs(dist - front);
+      float invAge = 1.0 - b.z;
       if (band < 110.0) {
         float u = 1.0 - band / 110.0;
-        float wave = u * u * (1.0 - b.z);
+        float wave = u * u * invAge;
         dyShift -= (d.y / (42.0 + abs(d.y))) * wave * 56.0;
         focus = max(focus, wave);
+        // Primary dashed expanding drafting ring (only compute atan near the ring!)
+        if (band < 3.0) {
+          float ang = atan(d.y, d.x);
+          float dash = step(0.42, fract(ang * (front * 0.06)));
+          float rLine = (1.0 - smoothstep(0.0, 1.8, band)) * dash * (invAge * sqrt(invAge)) * 0.78;
+          ringAlpha = max(ringAlpha, rLine);
+        }
+      }
+      // Trailing inner harmonic hairline ring
+      float innerBand = abs(dist - max(0.0, front - 26.0));
+      if (innerBand < 2.5) {
+        float innerLine = (1.0 - smoothstep(0.0, 1.15, innerBand)) * (invAge * invAge) * 0.38;
+        ringAlpha = max(ringAlpha, innerLine);
       }
       // Instant tap impact diamond + core flash at origin
-      if (b.z < 0.35) {
+      if (b.z < 0.35 && dist < 110.0) {
         float tFlash = 1.0 - b.z / 0.35;
         float diamond = abs(d.x) + abs(d.y);
         float dRing = (1.0 - smoothstep(0.0, 1.8, abs(diamond - (10.0 + b.z * 90.0)))) * tFlash * 0.85;
         float coreDot = (1.0 - smoothstep(0.0, 5.0 * tFlash + 1.5, dist)) * tFlash * 0.9;
         ringAlpha = max(ringAlpha, max(dRing, coreDot));
       }
-      // Primary dashed expanding drafting ring
-      float ang = atan(d.y, d.x);
-      float dash = step(0.42, fract(ang * (front * 0.06)));
-      float rLine = (1.0 - smoothstep(0.0, 1.8, abs(dist - front))) * dash * pow(1.0 - b.z, 1.35) * 0.78;
-      // Trailing inner harmonic hairline ring
-      float innerFront = max(0.0, front - 26.0);
-      float innerLine = (1.0 - smoothstep(0.0, 1.15, abs(dist - innerFront))) * pow(1.0 - b.z, 1.6) * 0.38;
-      ringAlpha = max(ringAlpha, max(rLine, innerLine));
     }
   }
 
@@ -140,38 +147,40 @@ void main() {
     vec4 dotInfo = u_dots[i];
     if (abs(lineId - dotInfo.y) < 0.45) {
       float dir = dotInfo.w >= 0.0 ? 1.0 : -1.0;
-      float energy = dotInfo.z;
       float dxP = (nx - dotInfo.x) * dir;
       if (dxP > 0.5) dxP -= 1.0;
       if (dxP < -0.5) dxP += 1.0;
 
-      // Tail stretches dynamically with dot velocity/energy
-      float tailLen = 0.065 + min(0.16, abs(dotInfo.w) * 0.35 + energy * 0.08);
-      float tail = smoothstep(-tailLen, 0.0, dxP) * (1.0 - smoothstep(0.0, 0.004, dxP));
-      float tailLine = (1.0 - smoothstep(0.0, 1.8 + energy * 0.8, distToLine)) * tail * (0.7 + energy * 0.28);
+      // Fast spatial reject before tail & halo math
+      if (dxP > -0.24 && dxP < 0.08) {
+        float energy = dotInfo.z;
+        float tailLen = 0.065 + min(0.16, abs(dotInfo.w) * 0.35 + energy * 0.08);
+        float tail = smoothstep(-tailLen, 0.0, dxP) * (1.0 - smoothstep(0.0, 0.004, dxP));
+        float tailLine = (1.0 - smoothstep(0.0, 1.8 + energy * 0.8, distToLine)) * tail * (0.7 + energy * 0.28);
 
-      // Core bead + primary ring + expanding shock-halo when energized by a tap
-      vec2 hVec = vec2(dxP * u_res.x, distToLine);
-      float hDist = length(hVec);
-      float beadR = 3.0 + energy * 2.8;
-      float bead = (1.0 - smoothstep(beadR - 0.8, beadR + 0.7, hDist)) * 0.96;
-      float ringR = 6.4 + energy * 5.5;
-      float ring = (1.0 - smoothstep(0.0, 1.35, abs(hDist - ringR))) * (0.62 + energy * 0.35);
-      // Secondary shock halo when energy > 0.05
-      float haloR = 11.0 + (1.0 - clamp(energy, 0.0, 1.0)) * 26.0;
-      float halo = step(0.05, energy) * (1.0 - smoothstep(0.0, 1.4, abs(hDist - haloR))) * energy * 0.75;
+        vec2 hVec = vec2(dxP * u_res.x, distToLine);
+        float hDist = length(hVec);
+        float beadR = 3.0 + energy * 2.8;
+        float bead = (1.0 - smoothstep(beadR - 0.8, beadR + 0.7, hDist)) * 0.96;
+        float ringR = 6.4 + energy * 5.5;
+        float ring = (1.0 - smoothstep(0.0, 1.35, abs(hDist - ringR))) * (0.62 + energy * 0.35);
+        float haloR = 11.0 + (1.0 - clamp(energy, 0.0, 1.0)) * 26.0;
+        float halo = step(0.05, energy) * (1.0 - smoothstep(0.0, 1.4, abs(hDist - haloR))) * energy * 0.75;
 
-      pulseAlpha = max(pulseAlpha, max(max(tailLine, bead), max(ring, halo)));
+        pulseAlpha = max(pulseAlpha, max(max(tailLine, bead), max(ring, halo)));
+      }
     }
   }
 
-  // Pointer drafting reticle (4 corner brackets)
+  // Zero-latency pointer drafting reticle locked 1:1 to live cursor
   float reticleAlpha = 0.0;
   if (u_ptr_s > 0.02) {
-    vec2 ad = abs(p - u_ptr);
-    float box = abs(max(ad.x, ad.y) - 14.0);
-    float corner = step(8.5, min(ad.x, ad.y));
-    reticleAlpha = (1.0 - smoothstep(0.0, 1.2, box)) * corner * 0.62 * u_ptr_s;
+    vec2 ad = abs(p - u_ptr_raw);
+    if (ad.x < 18.0 && ad.y < 18.0) {
+      float box = abs(max(ad.x, ad.y) - 14.0);
+      float corner = step(8.5, min(ad.x, ad.y));
+      reticleAlpha = (1.0 - smoothstep(0.0, 1.2, box)) * corner * 0.62 * u_ptr_s;
+    }
   }
 
   vec3 cElev = u_tint;
@@ -230,6 +239,7 @@ if (canvas) {
     const uScroll = gl.getUniformLocation(prog, 'u_scroll');
     const uVel = gl.getUniformLocation(prog, 'u_vel');
     const uPtr = gl.getUniformLocation(prog, 'u_ptr');
+    const uPtrRaw = gl.getUniformLocation(prog, 'u_ptr_raw');
     const uPtrS = gl.getUniformLocation(prog, 'u_ptr_s');
     const uTint = gl.getUniformLocation(prog, 'u_tint');
     const uInk = gl.getUniformLocation(prog, 'u_ink');
@@ -246,7 +256,7 @@ if (canvas) {
     let scrollRaw = window.scrollY || 0;
     let scrollSmooth = scrollRaw;
     let velocity = 0;
-    let last = performance.now();
+    let last = 0;
     let raf = 0;
 
     type Burst = { x: number; y: number; age: number; hitDots: number };
@@ -288,7 +298,7 @@ if (canvas) {
     function resize() {
       w = innerWidth;
       h = innerHeight;
-      dpr = Math.min(devicePixelRatio || 1, 1.25);
+      dpr = 1;
       lineCount = w < 640 ? 8 : 11;
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
@@ -298,7 +308,8 @@ if (canvas) {
     }
 
     function frame(now: number, once = false) {
-      const dt = Math.min(48, Math.max(1, now - last));
+      if (!last) last = now;
+      const dt = Math.min(34, Math.max(0.5, now - last));
       const dtSec = dt * .001;
       last = now;
 
@@ -306,22 +317,23 @@ if (canvas) {
       const instVel = ((sy - scrollRaw) / dt) * 16;
       scrollRaw = sy;
 
-      scrollSmooth += (sy - scrollSmooth) * damp(dt, 95);
-      velocity += (instVel - velocity) * damp(dt, 120);
+      scrollSmooth += (sy - scrollSmooth) * damp(dt, 70);
+      velocity += (instVel - velocity) * damp(dt, 90);
       if (Math.abs(velocity) < .005 && instVel === 0) velocity = 0;
 
       const target = isBlueprint ? blueprintTone : (tones[activeSection] || tones.top);
       const targetInk = isBlueprint ? blueprintInk : paperInk;
-      const tStep = damp(dt, 240);
+      const tStep = damp(dt, 220);
       for (let i = 0; i < 3; i++) {
         tint[i] += (target[i] - tint[i]) * tStep;
         ink[i] += (targetInk[i] - ink[i]) * tStep;
       }
 
-      const pStep = damp(dt, 65);
+      // Ultra-responsive elastic field follow (16ms tau) + instant raw cursor reticle
+      const pStep = damp(dt, 16);
       pointer.x += (pointer.tx - pointer.x) * pStep;
       pointer.y += (pointer.ty - pointer.y) * pStep;
-      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * damp(dt, 140);
+      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * damp(dt, pointer.active ? 35 : 95);
       if (pointer.strength < .002 && !pointer.active) pointer.strength = 0;
 
       for (let i = 0; i < bursts.length; i++) bursts[i].age += dt / 1200;
@@ -394,6 +406,7 @@ if (canvas) {
       gl!.uniform1f(uScroll, scrollSmooth * .0015);
       gl!.uniform1f(uVel, Math.max(-24, Math.min(24, velocity * .5)) * dpr);
       gl!.uniform2f(uPtr, pointer.x * dpr, pointer.y * dpr);
+      gl!.uniform2f(uPtrRaw, pointer.tx * dpr, pointer.ty * dpr);
       gl!.uniform1f(uPtrS, pointer.strength);
       gl!.uniform3f(uTint, tint[0], tint[1], tint[2]);
       gl!.uniform3f(uInk, ink[0], ink[1], ink[2]);
@@ -409,7 +422,7 @@ if (canvas) {
     function start() {
       cancelAnimationFrame(raf);
       if (reduce.matches) { frame(performance.now(), true); return; }
-      last = performance.now();
+      last = 0;
       raf = requestAnimationFrame(frame);
     }
 
