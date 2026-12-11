@@ -48,6 +48,29 @@ test.describe('System Run', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
+  test('scrubs directly with a drag and supports native keyboard controls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const slider = page.getByRole('slider', { name: 'Scrub the signal' });
+    const bounds = await slider.boundingBox();
+    if (!bounds) throw new Error('The signal scrubber is hidden');
+    const initialHeight = await page.locator('.hero-device').evaluate((panel) => panel.offsetHeight);
+    const centerY = bounds.y + bounds.height / 2;
+    await page.mouse.move(bounds.x + 8, centerY);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width - 8, centerY, { steps: 12 });
+    await page.mouse.up();
+
+    await expect(slider).toHaveValue('8');
+    expect(await page.locator('.hero-device').evaluate((panel) => panel.offsetHeight)).toBe(initialHeight);
+    await expect(page.locator('.device-live')).toHaveText(/paused/);
+    await expect(page.locator('.trace-dial-node').last()).toHaveAttribute('data-active', '');
+    await slider.press('ArrowLeft');
+    await expect(slider).toHaveAttribute('aria-valuetext', '7 of 8, release');
+    await expect(page.locator('.device-readout a')).toHaveAttribute('href', 'https://project-aerodactyl.netlify.app');
+  });
+
   test('exposes a printable résumé route', async ({ page }) => {
     await page.goto('/resume');
 

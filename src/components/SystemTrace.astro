@@ -1,0 +1,260 @@
+---
+import { systemTrace } from '../data/systemTrace';
+
+const initial = systemTrace[0];
+---
+<section class="hero-device" data-system-trace aria-label="Interactive system trace" data-state="idle" data-tone={initial.tone}>
+  <div class="device-topline">
+    <span>TWISTEDVIS / SYSTEM RUN</span>
+    <span class="device-live"><i aria-hidden="true"></i><span data-state-label>idle</span></span>
+  </div>
+
+  <div class="device-screen">
+    <div class="device-telemetry">
+      <div class="device-readouts">
+        {systemTrace.map((stage, index) => (
+          <div class:list={['device-frame', { 'device-readout': index === 0 }]} data-readout inert={index !== 0}>
+            <span>{stage.label}</span>
+            <strong>{stage.summary}</strong>
+            <p>{stage.explanation}</p>
+            <a href={stage.evidenceHref} target="_blank" rel="noreferrer">{stage.evidenceLabel} <span aria-hidden="true">↗</span></a>
+          </div>
+        ))}
+      </div>
+      <div class="trace-dial" aria-hidden="true">
+        <i class="trace-dial-arm"></i>
+        <i class="trace-dial-wave" data-dial-wave></i>
+        <i class="trace-dial-wave trace-dial-wave--echo" data-dial-echo></i>
+        {systemTrace.map((_, index) => <i class="trace-dial-node" data-dial-node data-active={index === 0 ? 'true' : undefined} style={`--node-angle: ${index / systemTrace.length}turn`}></i>)}
+      </div>
+    </div>
+    <div class="device-scrubber" data-trace-controls hidden>
+      <label for="trace-scrub">Scrub the signal</label>
+      <div class="device-scrub-track">
+        <div class="device-meter" aria-hidden="true">
+          {systemTrace.map((stage, index) => (
+            <span class:list={['meter-segment', { 'is-active': index === 0 }]} data-meter={stage.tone}><i></i></span>
+          ))}
+        </div>
+        <input id="trace-scrub" type="range" min="1" max={systemTrace.length} step="1" value="1" aria-valuetext={`1 of ${systemTrace.length}, ${initial.label}`} />
+      </div>
+    </div>
+    <div class="device-grid-labels" data-trace-controls hidden>
+      {systemTrace.map((stage, index) => (
+        <button type="button" aria-current={index === 0 ? 'step' : undefined} aria-label={`Select ${stage.label}: ${stage.summary}`} data-stage={index}>
+          <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          {stage.label}
+        </button>
+      ))}
+    </div>
+    <div class="device-controls" data-trace-controls hidden>
+      <button type="button" class="trace-control" data-play aria-label="Play system run" aria-pressed="false">play <span aria-hidden="true">▷</span></button>
+      <button type="button" class="trace-control" data-replay aria-label="Replay system run">replay <span aria-hidden="true">↻</span></button>
+      <span class="trace-count" data-count>01 / {String(systemTrace.length).padStart(2, '0')}</span>
+    </div>
+    <p class="sr-only" aria-live="polite" data-announcement></p>
+  </div>
+</section>
+
+<script>
+  import { animate } from 'motion/mini';
+  import { systemTrace } from '../data/systemTrace';
+
+  const trace = document.querySelector<HTMLElement>('[data-system-trace]');
+
+  if (trace) {
+    const stages = [...trace.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+    const segments = [...trace.querySelectorAll<HTMLElement>('.meter-segment')];
+    const nodes = [...trace.querySelectorAll<HTMLElement>('[data-dial-node]')];
+    const wave = trace.querySelector<HTMLElement>('[data-dial-wave]')!;
+    const echo = trace.querySelector<HTMLElement>('[data-dial-echo]')!;
+    const scrubber = trace.querySelector<HTMLInputElement>('#trace-scrub')!;
+    const hero = trace.closest<HTMLElement>('.hero');
+    const readouts = [...trace.querySelectorAll<HTMLElement>('[data-readout]')];
+    let readout = readouts[0];
+    const stateLabel = trace.querySelector<HTMLElement>('[data-state-label]')!;
+    const count = trace.querySelector<HTMLElement>('[data-count]')!;
+    const play = trace.querySelector<HTMLButtonElement>('[data-play]')!;
+    const replay = trace.querySelector<HTMLButtonElement>('[data-replay]')!;
+    const announcement = trace.querySelector<HTMLElement>('[data-announcement]')!;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let state: 'idle' | 'playing' | 'paused' | 'complete' = 'idle';
+    let index = 0;
+    let inView = false;
+    let interacted = false;
+    let progress: Animation | undefined;
+    let stageFeedback: ReturnType<typeof animate>[] = [];
+
+    function cancelStageFeedback() {
+      stageFeedback.forEach((animation) => animation.cancel());
+      stageFeedback = [];
+    }
+
+    function playStageFeedback(direction: number) {
+      stageFeedback = [
+        animate(readout, {
+          opacity: [.38, 1],
+          transform: [`translate(${direction * 14}px, 4px)`, 'translate(0px, 0px)'],
+        }, { duration: .42, ease: [.19, 1, .22, 1] }),
+        animate(segments[index], {
+          opacity: [.68, 1, 1],
+          transform: ['scaleY(1)', 'scaleY(1.85)', 'scaleY(1)'],
+        }, { duration: .46, times: [0, .28, 1], ease: 'easeOut' }),
+        animate(wave, {
+          opacity: [.68, 0],
+          transform: ['scale(.72)', 'scale(1.53)'],
+        }, { duration: .64, ease: 'easeOut' }),
+        animate(echo, {
+          opacity: [.32, 0],
+          transform: ['scale(.77)', 'scale(1.63)'],
+        }, { duration: .69, delay: .08, ease: 'easeOut' }),
+      ];
+    }
+
+    function renderStage(direction: number) {
+      const stage = systemTrace[index];
+      trace!.dataset.tone = stage.tone;
+      const phase = `${index / systemTrace.length}turn`;
+      trace!.style.setProperty('--trace-phase', phase);
+      hero?.style.setProperty('--trace-phase', phase);
+      scrubber.value = String(index + 1);
+      scrubber.setAttribute('aria-valuetext', `${index + 1} of ${systemTrace.length}, ${stage.label}`);
+      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(systemTrace.length).padStart(2, '0')}`;
+
+      if (readout !== readouts[index]) {
+        cancelStageFeedback();
+        readout.classList.remove('device-readout');
+        readout.inert = true;
+        readout = readouts[index];
+        readout.classList.add('device-readout');
+        readout.inert = false;
+      }
+
+      stages.forEach((button, position) => {
+        if (position === index) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+        segments[position].classList.toggle('is-filled', position < index);
+        segments[position].classList.toggle('is-active', position === index);
+        nodes[position].toggleAttribute('data-active', position === index);
+      });
+
+      if (direction && !reducedMotion.matches) playStageFeedback(direction);
+    }
+
+    function setState(next: typeof state) {
+      state = next;
+      trace!.dataset.state = state;
+      stateLabel.textContent = state;
+      const isPlaying = state === 'playing';
+      play.setAttribute('aria-label', isPlaying ? 'Pause system run' : 'Play system run');
+      play.setAttribute('aria-pressed', String(isPlaying));
+      play.firstChild!.textContent = isPlaying ? 'pause ' : 'play ';
+      play.lastElementChild!.textContent = isPlaying ? 'Ⅱ' : '▷';
+      syncPlayback();
+    }
+
+    function syncPlayback() {
+      const shouldPlay = state === 'playing' && inView && !document.hidden;
+      if (!shouldPlay) {
+        if (progress?.playState === 'running') progress.pause();
+        return;
+      }
+
+      if (!progress) {
+        const bar = segments[index].querySelector('i')!;
+        const animation = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+          duration: 3600,
+          easing: reducedMotion.matches ? 'steps(1, end)' : 'linear',
+          fill: 'forwards',
+        });
+        progress = animation;
+        animation.onfinish = () => {
+          if (progress !== animation) return;
+          animation.cancel();
+          progress = undefined;
+          if (index === systemTrace.length - 1) {
+            segments[index].classList.add('is-filled');
+            setState('complete');
+            return;
+          }
+          index += 1;
+          renderStage(1);
+          syncPlayback();
+        };
+      }
+      progress.play();
+    }
+
+    function selectStage(position: number) {
+      const direction = Math.sign(position - index);
+      progress?.cancel();
+      progress = undefined;
+      index = position;
+      renderStage(direction);
+    }
+
+    function selectManually(position: number) {
+      interacted = true;
+      setState('paused');
+      selectStage(position);
+    }
+
+    scrubber.addEventListener('input', () => selectManually(scrubber.valueAsNumber - 1));
+    scrubber.addEventListener('focus', holdEvidenceLink);
+
+    stages.forEach((button, position) => {
+      button.addEventListener('click', () => {
+        selectManually(position);
+        const stage = systemTrace[position];
+        announcement.textContent = `${stage.label}: ${stage.summary}. ${stage.explanation}`;
+      });
+    });
+
+    play.addEventListener('click', () => {
+      interacted = true;
+      if (state === 'complete') selectStage(0);
+      setState(state === 'playing' ? 'paused' : 'playing');
+    });
+
+    replay.addEventListener('click', () => {
+      interacted = true;
+      selectStage(0);
+      setState(reducedMotion.matches ? 'idle' : 'playing');
+      announcement.textContent = 'Replay reset to source / project.';
+    });
+
+    function holdEvidenceLink() {
+      interacted = true;
+      if (state === 'playing') setState('paused');
+    }
+
+    readouts.forEach((panel) => {
+      const evidence = panel.querySelector('a')!;
+      evidence.addEventListener('focus', holdEvidenceLink);
+      evidence.addEventListener('pointerenter', holdEvidenceLink);
+    });
+
+    trace.querySelectorAll<HTMLElement>('[data-trace-controls]').forEach((element) => {
+      element.hidden = false;
+    });
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      if (inView && state === 'idle' && !interacted && !reducedMotion.matches) {
+        setState('playing');
+      } else {
+        syncPlayback();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(trace);
+    document.addEventListener('visibilitychange', syncPlayback);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        if (state === 'playing') setState('paused');
+        cancelStageFeedback();
+      }
+      progress?.effect?.updateTiming({ easing: reducedMotion.matches ? 'steps(1, end)' : 'linear' });
+    });
+  }
+</script>

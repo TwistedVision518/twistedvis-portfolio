@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+
+test('tracks the contact section and copies the visible address', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#contact');
+
+  await expect(page.locator('.site-header nav a[href="#contact"]')).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('[data-rail-stop="contact"]')).toHaveAttribute('data-current', '');
+  await page.getByRole('button', { name: 'Copy email address' }).press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Email address copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pranavpraveen0@gmail.com');
+});
+
+test('filters projects and opens a matching case study by keyboard', async ({ page }) => {
+  await page.goto('/#work');
+
+  const projects = page.locator('#work-list article:visible');
+  await expect(projects).toHaveCount(6);
+
+  const security = page.getByRole('button', { name: 'Security', exact: true });
+  await security.focus();
+  await page.keyboard.press('Enter');
+  await expect(security).toHaveAttribute('aria-pressed', 'true');
+  await expect(projects).toHaveCount(1);
+  await expect(projects.first().getByRole('heading')).toHaveText('L.I.E.S.');
+  await expect(page.locator('[data-filter-status]')).toHaveText('1 project shown.');
+  const index = page.getByRole('navigation', { name: 'Jump to project' });
+  await expect(index.getByRole('link')).toHaveCount(1);
+
+  const disclosure = projects.first().getByText('Case study', { exact: true });
+  await disclosure.focus();
+  await page.keyboard.press('Enter');
+  await expect(projects.first().getByText('Contribution')).toBeVisible();
+
+  await page.getByRole('button', { name: 'All work' }).click();
+  await expect(projects).toHaveCount(6);
+});
+
+test('tracks the visible project and jumps to the selected card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+
+  const index = page.getByRole('navigation', { name: 'Jump to project' });
+  await page.locator('#lies').evaluate((card) => card.scrollIntoView({ block: 'start' }));
+  await expect(index.getByRole('link', { name: 'L.I.E.S.' })).toHaveAttribute('aria-current', 'location');
+  await expect(index).toBeInViewport();
+
+  const zenny = index.getByRole('link', { name: 'Zenny' });
+  await zenny.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#zenny$/);
+  await expect(zenny).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('#zenny')).toBeFocused();
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+
+  test('shows the portfolio and retains native case-study controls', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Project Aerodactyl' })).toBeVisible();
+    await expect(page.locator('#work-list article:visible')).toHaveCount(6);
+    await expect(page.getByRole('group', { name: 'Filter projects' })).toBeHidden();
+
+    const firstProject = page.locator('#work-list article').first();
+    await firstProject.getByText('Case study', { exact: true }).click();
+    await expect(firstProject.getByText('Outcome')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+});

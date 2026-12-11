@@ -1,0 +1,346 @@
+---
+const toolGroups = [
+  { name: 'Android & devices', tone: 'signal', tools: ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kernel bring-up'] },
+  { name: 'Systems & security', tone: 'mint', tools: ['Linux systems', 'Cybersecurity', 'Shell scripting'] },
+  { name: 'Languages & frameworks', tone: 'accent', tools: ['C / C++ / Java', 'Kotlin / Python', 'TypeScript / React'] },
+  { name: 'Source & deployment', tone: 'amber', tools: ['Git & GitHub', 'Netlify'] },
+];
+---
+
+<section class="section-shell page-section" id="about" aria-labelledby="about-title">
+  <div class="profile-grid">
+    <div class="profile-heading" data-reveal>
+      <p class="section-marker">About</p>
+      <h2 id="about-title">Close to<br />the <em>metal.</em></h2>
+      <div class="profile-board" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <b></b><b></b><b></b><b></b>
+        <span class="profile-core"></span>
+        <span class="profile-scan"></span>
+      </div>
+    </div>
+
+    <div class="profile-notes" data-reveal>
+      <p>I’m Pranav, a final-year BCA student specialising in Cyber Security at Symbiosis SICSR, Pune.</p>
+      <p>I care about the last 5%: the smoother animation, the clearer release note, the script that gets someone from zero to working.</p>
+      <div class="profile-links">
+        <p>I maintain Android device work with</p>
+        <ul>
+          <li><a href="https://github.com/LunarisPacman">LunarisPacman <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/Pixelify-AOSP">Pixelify-AOSP <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/Evox-Aerodactyl">Evox-Aerodactyl <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+
+      <dl class="profile-education">
+        <div><dt>2023–2026</dt><dd>Symbiosis SICSR · BCA Cyber Security</dd></div>
+        <div><dt>School</dt><dd>Delhi Public School Bangalore East</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section-shell page-section" id="skills" aria-labelledby="skills-title">
+  <div class="stack-heading" data-reveal>
+    <p class="section-marker">The stack</p>
+    <h2 id="skills-title">Tools for the<br /><em>whole machine.</em></h2>
+  </div>
+
+  <div class="stack-modules">
+    {toolGroups.map((group, index) => (
+      <article class="stack-module" data-color={group.tone} data-reveal data-reveal-delay={index * .055}>
+        <div class="stack-module-top">
+          <h3>{group.name}</h3>
+          <div class="module-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <ul class="module-tools">
+          {group.tools.map((tool) => <li>{tool}</li>)}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(1.5rem, 6vw, 6rem);
+    padding-block-start: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile-heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: .2rem;
+  }
+
+  .profile-board {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    flex: 1 0 9rem;
+    min-height: 9rem;
+    margin-top: clamp(1.4rem, 4vw, 3rem);
+    overflow: clip;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background:
+      linear-gradient(#80e8ff16 1px, transparent 1px) center / 1.2rem 1.2rem,
+      linear-gradient(90deg, #80e8ff16 1px, transparent 1px) center / 1.2rem 1.2rem,
+      var(--ink);
+  }
+
+  .profile-board::before {
+    position: absolute;
+    inset: .58rem;
+    content: '';
+    color: #80e8ff80;
+    background:
+      linear-gradient(currentColor, currentColor) top left / 1rem 1px,
+      linear-gradient(currentColor, currentColor) top left / 1px 1rem,
+      linear-gradient(currentColor, currentColor) bottom right / 1rem 1px,
+      linear-gradient(currentColor, currentColor) bottom right / 1px 1rem;
+    background-repeat: no-repeat;
+  }
+
+  .profile-core {
+    position: relative;
+    width: clamp(2.8rem, 8vw, 5.25rem);
+    aspect-ratio: 1;
+    rotate: 45deg;
+    border: 1px solid var(--signal);
+    border-radius: .45rem;
+    background: var(--surface);
+  }
+
+  .profile-core::before, .profile-core::after {
+    position: absolute;
+    content: '';
+    border: 1px solid #81e8ffb8;
+    border-radius: .2rem;
+  }
+
+  .profile-core::before { inset: 25%; }
+  .profile-core::after { inset: 43%; background: var(--signal); }
+
+  .profile-board > i {
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    height: 1px;
+    background: color-mix(in srgb, var(--signal) 48%, var(--ink));
+  }
+
+  .profile-board > i:nth-of-type(1) { top: 35%; rotate: 11deg; }
+  .profile-board > i:nth-of-type(2) { top: 50%; }
+  .profile-board > i:nth-of-type(3) { top: 65%; rotate: -11deg; }
+
+  .profile-board > b {
+    position: absolute;
+    width: .4rem;
+    aspect-ratio: 1;
+    border: 1px solid #81e8ffc2;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .profile-board > b:nth-of-type(1) { inset: 29% auto auto 20%; }
+  .profile-board > b:nth-of-type(2) { inset: 49% 12% auto auto; }
+  .profile-board > b:nth-of-type(3) { inset: auto auto 29% 25%; }
+  .profile-board > b:nth-of-type(4) { inset: auto 23% 40% auto; }
+
+  .profile-scan {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent calc(50% - .5px), #81e8ff75 calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+    opacity: 0;
+  }
+
+  .profile-notes {
+    min-width: 0;
+    padding: clamp(1.2rem, 3.4vw, 2.55rem);
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--surface);
+  }
+
+  .profile-notes > p {
+    max-width: 33rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.16rem);
+  }
+
+  .profile-notes > p:first-child {
+    margin-bottom: .72rem;
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: clamp(1.32rem, 2.2vw, 1.92rem);
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+
+  .profile-links {
+    margin-top: clamp(1.35rem, 3vw, 2rem);
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .profile-links p { font-size: .88rem; }
+
+  .profile-links ul, .module-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .profile-links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: .55rem;
+    padding: .45rem .68rem;
+    border: 1px solid var(--line);
+    border-radius: .43rem;
+    color: var(--paper);
+    background: #19142a;
+    font: .73rem/1.25 var(--mono);
+    transition: border-color .2s, background-color .2s;
+  }
+
+  .profile-links a span { color: var(--signal); }
+  .profile-links a:is(:hover, :focus-visible) { border-color: var(--signal); background: #1e2a3c; }
+
+  .profile-education {
+    display: grid;
+    gap: .8rem;
+    margin: 1.35rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile-education > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: .65rem;
+  }
+
+  .profile-education dt { color: var(--accent); font: .72rem/1.5 var(--mono); }
+  .profile-education dd { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+
+  .stack-heading { padding-top: 1.6rem; border-top: 1px solid var(--line); }
+
+  .stack-modules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .stack-module {
+    --module-tone: var(--accent);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: clamp(1.1rem, 2.8vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--surface);
+    transition: border-color .25s;
+  }
+
+  .stack-module[data-color="signal"] { --module-tone: var(--signal); }
+  .stack-module[data-color="mint"] { --module-tone: #9ce1b6; }
+  .stack-module[data-color="amber"] { --module-tone: #fac48f; }
+  .stack-module:hover { border-color: color-mix(in srgb, var(--module-tone) 65%, var(--line)); }
+
+  .stack-module-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .stack-module h3 { color: var(--paper); font-size: clamp(1.2rem, 2.25vw, 1.78rem); font-weight: 650; line-height: 1.12; }
+
+  .module-signal {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: .21rem;
+    width: 2.3rem;
+    height: 1.4rem;
+  }
+
+  .module-signal i {
+    display: block;
+    width: .22rem;
+    height: 40%;
+    border-radius: .2rem;
+    background: var(--module-tone);
+    opacity: .56;
+  }
+
+  .module-signal i:nth-child(2), .module-signal i:nth-child(4) { height: 65%; }
+  .module-signal i:nth-child(3) { height: 100%; opacity: 1; }
+
+  .module-tools { margin: auto 0 0; }
+  .module-tools li {
+    padding: .5rem .66rem;
+    border: 1px solid var(--line);
+    border-radius: .36rem;
+    color: var(--muted);
+    background: var(--ink);
+    font: .75rem/1.25 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 780px) {
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .profile-board { flex-basis: 8rem; min-height: 8rem; }
+  }
+
+  @media (max-width: 610px) {
+    .stack-modules { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .profile-scan {
+        animation: profile-sweep linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 65%;
+      }
+
+      .module-signal i {
+        animation: module-rise ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 28%;
+      }
+
+      .module-signal i:nth-child(even) { animation-range: entry 10% cover 38%; }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .module-signal { transition: translate .26s var(--ease); }
+      .stack-module:hover .module-signal { translate: -.24rem 0; }
+      .module-signal i { transition: transform .32s var(--ease), opacity .32s; }
+      .stack-module:hover .module-signal i { transform: scaleY(1.3); opacity: 1; }
+      .stack-module:hover .module-signal i:nth-child(even) { transform: scaleY(.75); }
+    }
+
+    @keyframes profile-sweep {
+      0% { opacity: 0; translate: -90% 0; }
+      35%, 70% { opacity: 1; }
+      100% { opacity: 0; translate: 90% 0; }
+    }
+
+    @keyframes module-rise {
+      from { scale: 1 .12; }
+    }
+  }
+</style>

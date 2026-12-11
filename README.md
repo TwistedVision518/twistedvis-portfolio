@@ -4,13 +4,11 @@ The personal portfolio of **Pranav Praveen**, also known as TwistedVis. It prese
 
 ## Stack
 
-- [Astro](https://astro.build/) for the static site and SEO-friendly HTML
-- [React](https://react.dev/) island for the interactive system trace
-- [Framer Motion](https://motion.dev/) for pointer, state, and trace motion
-- [Lenis](https://lenis.darkroom.engineering/) for smooth scrolling when motion is allowed
-- Fontshare Cabinet Grotesk + General Sans, Google Fonts JetBrains Mono
+- [Astro](https://astro.build/) for static HTML, native TypeScript interactions, and crawl metadata
+- CSS for the orbital artwork, responsive layout, and motion
+- Self-hosted Space Grotesk for headings, Geist for body text, and system monospace for labels
+- Motion for the trace, spring-driven pointer movement, and project graphics
 - Netlify for deployment
-- A DeBug-inspired ambient canvas constellation with geometric particles, connecting lines, pointer attraction, and tap ripples
 
 ## Local development
 
@@ -18,7 +16,7 @@ Requirements: Node.js 22.12+ and npm.
 
 ```bash
 npm install
-npm run dev
+npm run dev -- --background
 ```
 
 The site runs at `http://localhost:4321`.
@@ -42,10 +40,12 @@ Live site: [twistedvis-portfolio.netlify.app](https://twistedvis-portfolio.netli
 
 ## Accessibility and performance
 
-- Semantic sections and headings, visible focus styles, descriptive link text, and an accessible interactive trace.
-- `prefers-reduced-motion` disables smooth scrolling, looping trace animation, ambient particle movement, ripples, cursor motion, and reveal transitions while keeping a static dark constellation fallback.
-- Most of the page is static HTML. Only the system trace and pointer layer hydrate as a React island.
-- No image-heavy hero asset or third-party analytics is loaded.
+- The system trace can be scrubbed with a mouse, touch, or keyboard. The project index highlights the card in view and follows the active filter.
+- The hero orbit and project rail respond to scroll progress on browsers with scroll-driven animations. Case studies use native disclosures.
+- Project diagrams settle and scan as the active card enters view. They stay visible with JavaScript disabled or reduced motion enabled.
+- Reduced-motion preferences disable autoplay, scroll animation, and decorative motion. The trace can still be explored manually.
+- The trace pauses outside the viewport or when the tab is hidden. Project content and case-study disclosures are available without JavaScript.
+- Both pages have canonical URLs, social previews, and profile structured data. The production build generates the sitemap and robots file.
 
 ## Screenshot
 

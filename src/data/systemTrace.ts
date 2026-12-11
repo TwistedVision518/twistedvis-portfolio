@@ -7,7 +7,6 @@ export type SystemTraceStage = {
   explanation: string;
   evidenceHref: string;
   evidenceLabel: string;
-  durationMs: number;
   tone: TraceTone;
 };
 
@@ -19,7 +18,6 @@ export const systemTrace = [
     explanation: 'An interactive release hub turns custom ROM work into a clear handoff for people who flash the builds.',
     evidenceHref: 'https://github.com/TwistedVision518/project-aerodactyl',
     evidenceLabel: 'open release hub source',
-    durationMs: 2200,
     tone: 'blue',
   },
   {
@@ -29,7 +27,6 @@ export const systemTrace = [
     explanation: 'Common device-tree configuration connects the Nothing Phone (2a) and 2a Plus build family.',
     evidenceHref: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl',
     evidenceLabel: 'open device tree',
-    durationMs: 2200,
     tone: 'ochre',
   },
   {
@@ -39,7 +36,6 @@ export const systemTrace = [
     explanation: 'The same device path continues into a dedicated kernel repository for the Aerodactyl build family.',
     evidenceHref: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl-kernel',
     evidenceLabel: 'open kernel source',
-    durationMs: 2200,
     tone: 'red',
   },
   {
@@ -49,7 +45,6 @@ export const systemTrace = [
     explanation: 'Framework code carries device-specific behavior, including a MediaTek UDFPS dimlayer reversal patch.',
     evidenceHref: 'https://github.com/TwistedVision518/android_frameworks_base-nothing2a-udfps',
     evidenceLabel: 'open framework patch',
-    durationMs: 2200,
     tone: 'blue',
   },
   {
@@ -59,7 +54,6 @@ export const systemTrace = [
     explanation: 'Away from Android, the same systems mindset becomes an automated Arch Linux install flow.',
     evidenceHref: 'https://github.com/TwistedVision518/Odysee',
     evidenceLabel: 'open Linux installer',
-    durationMs: 2200,
     tone: 'green',
   },
   {
@@ -69,7 +63,6 @@ export const systemTrace = [
     explanation: 'Network visibility becomes a product surface through real-time traffic analysis and threat detection.',
     evidenceHref: 'https://github.com/TwistedVision518/L.I.E.S',
     evidenceLabel: 'open security tool',
-    durationMs: 2200,
     tone: 'red',
   },
   {
@@ -79,7 +72,6 @@ export const systemTrace = [
     explanation: 'Release infrastructure makes the work legible after the close-to-metal layer is done.',
     evidenceHref: 'https://project-aerodactyl.netlify.app',
     evidenceLabel: 'open live release hub',
-    durationMs: 2200,
     tone: 'ochre',
   },
   {
@@ -89,7 +81,6 @@ export const systemTrace = [
     explanation: 'The through-line is a maintainer who moves between platform code, Linux, security, and useful interfaces.',
     evidenceHref: 'https://github.com/TwistedVision518',
     evidenceLabel: 'open GitHub profile',
-    durationMs: 2200,
     tone: 'blue',
   },
 ] as const satisfies readonly SystemTraceStage[];

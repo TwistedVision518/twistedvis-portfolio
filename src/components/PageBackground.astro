@@ -1,0 +1,16 @@
+<canvas class="page-background" data-ambient-network aria-hidden="true"></canvas>
+
+<style>
+  :global(body) { isolation: isolate; }
+  .page-background {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  @media print { .page-background { display: none; } }
+</style>
+
+<script src="../scripts/ambient-network.ts"></script>

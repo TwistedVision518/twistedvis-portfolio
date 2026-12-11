@@ -1,73 +1,54 @@
 ---
 # gstack: design-md-format=spec
 name: TwistedVis Portfolio
-description: A dark, tactile, asymmetric maintainer's workbench for systems with personality.
+description: A dark editorial portfolio for Android platform, Linux, and defensive security work.
 colors:
-  primary: "#AEBEFF"
-  on-primary: "#0B0E17"
-  surface: "#131827"
-  text: "#F4F8FF"
-  text-muted: "#AEB8CC"
-  accent: "#F0B95C"
-  success: "#7BD7B2"
-  warning: "#F0B95C"
-  error: "#F07C68"
+  primary: "#C6B6FF"
+  on-primary: "#0E0C1A"
+  surface: "#171428"
+  text: "#F7F4FF"
+  text-muted: "#B0B0C6"
+  accent: "#81E8FF"
+  success: "#93EAC5"
+  warning: "#FFC78F"
+  error: "#FF9EB7"
 typography:
   display:
-    fontFamily: "Cabinet Grotesk"
-    fontWeight: 800
-    fontSize: "clamp(3.4rem, 10vw, 9rem)"
-    letterSpacing: "-0.065em"
+    fontFamily: "Space Grotesk"
+    fontWeight: 700
+    fontSize: "clamp(3.7rem, 7.5vw, 7.25rem)"
+    letterSpacing: "-0.047em"
   body:
-    fontFamily: "General Sans"
+    fontFamily: "Geist"
     fontSize: 1rem
-    lineHeight: 1.5
+    lineHeight: 1.6
   label:
-    fontFamily: "JetBrains Mono"
-    fontSize: 0.7rem
-    letterSpacing: 0.04em
-  mono:
-    fontFamily: "JetBrains Mono"
-    fontFeature: tnum
+    fontFamily: "System monospace"
+    fontSize: 0.72rem
+    letterSpacing: 0.085em
 rounded:
-  sm: 3px
-  md: 7px
-  lg: 14px
-  full: 9999px
+  sm: 4px
+  md: 6px
+  lg: 12px
 spacing:
   base: 8px
-  section: clamp(5rem, 11vw, 11rem)
-  contentMax: 1280px
+  section: "clamp(4.25rem, 9vw, 8rem)"
+  contentMax: 1312px
 motion:
-  easing: "cubic-bezier(0.2, 0.75, 0.2, 1)"
+  easing: "cubic-bezier(.2, .75, .25, 1)"
   duration: 220ms
 ---
 
-## Direction
-
-The portfolio is a maintainer's workbench: part Android repair bench, part independent software studio, part field notebook for things that boot, break, and become better. The page should make visitors think: “This feels like a real person's workshop, and I want to inspect what is running.”
-
 ## Composition
 
-Use an asymmetric editorial canvas with a persistent practical header, a poster-like hero, and full-width project work surfaces. Projects are a connected maintenance map rather than a 3-column grid. The page sits over a fixed DeBug-inspired constellation of geometric particles and connecting lines. Solid panels, rule lines, device traces, and hard offsets provide depth. No glow, decorative blobs, or nested card stacks.
+Set the introduction and the interactive system trace side by side on wide screens. Stack them on smaller screens, preserving the intro and project link before the trace controls. Use the orbital drawing to connect the heading and trace without competing with body copy.
 
-## Typography
+Give each project a visible title, description, and evidence links. Use circuit diagrams to distinguish the Android, security, Linux, and application projects. Filters and case studies support deeper exploration. The résumé uses the same type and colors on screen and switches to a compact layout for printing.
 
-Cabinet Grotesk is the display voice, verified from Fontshare for 700 and 800. General Sans handles body copy and controls. JetBrains Mono handles repository names, status values, dates, and system annotations. Load all three with `font-display: swap`.
+Use matte surfaces, hairline dividers, and restrained color accents for depth and emphasis. Project selection is indicated by a crisp edge and the matching index entry. A quiet particle network moves behind both pages and stays static with reduced motion.
 
-## Color and material
-
-The base is near-black (`#0B0E17`) with a raised slate surface (`#131827`). Nebula blue (`#AEBEFF`) marks active paths and links; signal ochre (`#F0B95C`) calls attention to state; circuit red (`#F07C68`) is reserved for selected warnings. Surfaces are translucent enough to let the ambient constellation pass through, with hairline slate rules and offset shadows.
+Carry the circuit motif through the profile, the four toolkit groups, and the contact channel. Show the current section in the header and progress rail. Keep the email address visible and provide a copy action when the browser supports it.
 
 ## Motion
 
-Motion is expressive but functional: a fixed canvas constellation of geometric particles and connecting lines, pointer attraction and tap ripples, a scroll progress line, a hero trace that routes through real system layers, project surfaces that settle into place, and a cursor field that reacts only on pointer-fine devices. The canvas pauses when hidden and has a static fallback. `prefers-reduced-motion` disables Lenis, looping trace animation, particle movement, ripples, cursor motion, and reveal transitions.
-
-## Deliberate risks
-
-1. **Bootable hero:** the first interaction feels like inspecting a live system, not scanning a resume. It gains memorability and technical specificity; it costs a little initial visual density.
-2. **Maintenance map:** experience and projects share one continuous section, showing the ecosystem between internship, release tooling, cybersecurity, Linux, and device work. It gains a stronger story; it costs the familiar project-card grid.
-
-## Avoid
-
-Purple gradients, centered-everything, generic SaaS feature cards, fake metrics, emoji UI, glowing edges, oversized poster type past what the layout can support, and copy that claims anything not verified in `docs/research.md` or supplied in the brief.
+Reveal the hero headline a line at a time, then bring in the supporting copy and actions. Motion springs give the hero orbit a soft follow and return on mouse movement. Moving through the trace turns the console dial and orbital trail and sends a pulse through the readout and meter. Project cards ease into place once as they enter the viewport. The project rail advances with scroll, and the current diagram runs a short scan. The trace pauses offscreen or while the page is hidden. Reduced motion keeps the diagrams, controls, and navigation available with decorative movement disabled.

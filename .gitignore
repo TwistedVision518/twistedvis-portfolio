@@ -28,3 +28,7 @@ pnpm-debug.log*
 
 # Local Netlify folder
 .netlify/
+
+# Generated design and test outputs
+.superdesign/
+test-results/

@@ -1,0 +1,216 @@
+<div class="ambient-network" aria-hidden="true">
+  <div class="ambient-field">
+    <span class="ambient-calibration"></span>
+    <span class="ambient-axis"></span>
+    <span class="ambient-orbit ambient-orbit--fine"></span>
+    <span class="ambient-orbit ambient-orbit--primary"><span class="ambient-signal"></span></span>
+    <span class="ambient-orbit ambient-orbit--secondary"><span class="ambient-relay"></span></span>
+    <span class="ambient-orbit ambient-orbit--tertiary"></span>
+    <span class="ambient-origin"></span>
+  </div>
+</div>
+
+<style>
+  .ambient-network {
+    --ambient-accent: var(--accent, #c6b6ff);
+    --ambient-signal: var(--signal, #81e8ff);
+    position: absolute;
+    z-index: 0;
+    inset: -2rem 0 0 30%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ambient-field {
+    position: absolute;
+    inset: 48% 0 auto auto;
+    width: min(100%, 60rem);
+    aspect-ratio: 1;
+    translate: var(--orbit-pan-x, 0px) calc(-50% + var(--orbit-pan-y, 0px));
+  }
+
+  .ambient-axis {
+    position: absolute;
+    inset: 10%;
+    background:
+      linear-gradient(0deg, transparent 49.9%, color-mix(in srgb, var(--ambient-accent) 23%, transparent) 50%, transparent 50.25%),
+      linear-gradient(90deg, transparent 49.9%, color-mix(in srgb, var(--ambient-accent) 23%, transparent) 50%, transparent 50.25%);
+    transform: rotate(-24deg);
+  }
+
+  .ambient-calibration {
+    position: absolute;
+    inset: 10%;
+    transform: rotate(-24deg) scaleY(.53);
+  }
+
+  .ambient-calibration::before,
+  .ambient-calibration::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--ambient-signal);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .ambient-orbit {
+    position: absolute;
+    border: 1px solid color-mix(in srgb, var(--ambient-accent) 31%, transparent);
+    border-radius: 50%;
+  }
+
+  .ambient-orbit--fine {
+    inset: 12%;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--ambient-accent) 21%, transparent);
+  }
+
+  .ambient-orbit--primary {
+    inset: 6%;
+    transform: rotate(-24deg) scaleY(.53);
+    border-color: color-mix(in srgb, var(--ambient-signal) 27%, transparent);
+  }
+
+  .ambient-orbit--secondary {
+    inset: 4% 10%;
+    border-color: color-mix(in srgb, var(--ambient-accent) 40%, transparent);
+    transform: rotate(32deg) scaleY(.69);
+  }
+
+  .ambient-orbit--tertiary {
+    inset: 11% 10%;
+    border-color: color-mix(in srgb, var(--ambient-accent) 15%, transparent);
+    transform: rotate(-63deg) scaleY(.62);
+  }
+
+  .ambient-signal,
+  .ambient-relay {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ambient-signal {
+    transform: rotate(calc(-38deg + var(--trace-phase, 0turn)));
+  }
+
+  .ambient-signal::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: conic-gradient(
+      transparent 310deg,
+      color-mix(in srgb, var(--ambient-signal) 58%, transparent) 310deg
+    );
+    mask-image: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  }
+
+  .ambient-signal::after,
+  .ambient-relay::after {
+    content: '';
+    position: absolute;
+    inset: -3px calc(50% - 3px) auto;
+    width: 6px;
+    aspect-ratio: 1;
+    background: var(--ambient-signal);
+    border-radius: 50%;
+  }
+
+  .ambient-relay {
+    transform: rotate(calc(122deg - var(--trace-phase, 0turn)));
+  }
+
+  .ambient-relay::after {
+    inset: -2px calc(50% - 2px) auto;
+    width: 4px;
+    background: var(--ambient-accent);
+  }
+
+  .ambient-origin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    aspect-ratio: 1;
+    border: 1px solid var(--ambient-accent);
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+
+  @media (max-width: 980px) {
+    .ambient-network {
+      inset: auto 0 0;
+      height: min(75%, 44rem);
+    }
+
+    .ambient-field {
+      inset-inline: 0;
+      inset-block-start: 28%;
+      width: min(100%, 38rem);
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ambient-network {
+      inset-block-end: 3.75rem;
+      height: min(78%, 48rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ambient-field {
+      animation: field-in 1.2s var(--ease) both;
+      transition: rotate .65s var(--ease);
+    }
+
+    .ambient-calibration::before,
+    .ambient-calibration::after {
+      animation: calibration-out 1.55s var(--ease) both;
+    }
+
+    .ambient-calibration::after { animation-delay: .18s; }
+
+    .ambient-signal {
+      transition: transform .7s var(--ease);
+    }
+
+    .ambient-relay {
+      transition: transform .92s var(--ease);
+    }
+
+    :global(.hero:focus-within) .ambient-field {
+      rotate: 8deg;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(.hero:hover) .ambient-field { rotate: 5deg; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ambient-network {
+        animation: orbit-departure linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+
+  @keyframes field-in {
+    from { opacity: 0; transform: rotate(11deg) scale(.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes calibration-out {
+    0% { opacity: 0; transform: scale(.4); }
+    28% { opacity: .45; }
+    100% { opacity: 0; transform: scale(1.11); }
+  }
+
+  @keyframes orbit-departure {
+    to { transform: translateY(5rem) rotate(-14deg) scale(.84); opacity: .28; }
+  }
+</style>
