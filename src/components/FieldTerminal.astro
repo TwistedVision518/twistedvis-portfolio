@@ -125,6 +125,8 @@
     .field-shell-hint { display: none; }
     .shell-prompt { font-size: .68rem; }
   }
+
+  @media print { .field-shell { display: none !important; } }
 </style>
 
 <script>
@@ -163,6 +165,25 @@
     let lastFocus: HTMLElement | null = null;
     const history: string[] = [];
     let historyIndex = -1;
+    let soundOn = false;
+    let audioCtx: AudioContext | null = null;
+
+    function chirp(freq = 620, dur = .035) {
+      if (!soundOn) return;
+      try {
+        audioCtx ??= new AudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
 
     const projectMap: Record<string, string> = {
       aerodactyl: '#aerodactyl-release',
@@ -208,7 +229,7 @@
       const arg = rest.join(' ');
 
       if (cmd === 'help') {
-        print('Commands: help, whoami, neofetch, ls, open <target>, wave, blueprint, time, clear, exit', 'shell-muted');
+        print('Commands: help, whoami, neofetch, boot, ls, open <target>, wave, blueprint, sound, stats, time, clear, exit', 'shell-muted');
       } else if (cmd === 'whoami') {
         print('Pranav Praveen (TwistedVis) — BCA Cyber Security @ Symbiosis SICSR, Pune. Custom Android ROMs, Linux tools, and defensive security.');
       } else if (cmd === 'neofetch') {
@@ -221,33 +242,58 @@
           '  Stack: C++ · Kotlin · Py    Location: Bengaluru -> Pune',
           '         TypeScript · Shell   Focus: Close to the metal.',
         ].join('\n'), 'shell-accent', true);
+      } else if (cmd === 'boot') {
+        print([
+          '[    0.000000] Booting Linux on physical CPU 0x0000000000 [Nothing Aerodactyl]',
+          '[    0.184210] powerhint: tuning surfaceflinger blur & display transitions... ok',
+          '[    0.412904] udfps: calibrating optical sensor + haptic feedback... ok',
+          '[    0.688120] lies-net: packet capture + PCAP export module loaded',
+          '[    0.941002] twistedvis: field manual shell ready.',
+        ].join('\n'), 'shell-muted', true);
       } else if (cmd === 'ls' || cmd === 'projects') {
-        print('aerodactyl/   bring-up/   lies/   zenny/   odysee/   tradingbot/   resume');
-        print('Tip: run "open lies" or "open resume" to jump straight there.', 'shell-muted');
+        print('aerodactyl/   bring-up/   lies/   zenny/   odysee/   tradingbot/   home   resume');
+        print('Tip: run "open lies", "open resume", or "open home" to navigate.', 'shell-muted');
       } else if (cmd === 'open') {
         if (arg === 'resume') {
           window.location.href = '/resume/';
           return;
         }
+        if (arg === 'home') {
+          window.location.href = '/';
+          return;
+        }
         const target = projectMap[arg];
         if (target) {
           closeShell();
-          document.querySelector<HTMLElement>(target)?.scrollIntoView();
+          const el = document.querySelector<HTMLElement>(target);
+          if (el) el.scrollIntoView();
+          else window.location.href = `/${target}`;
           return;
         }
-        print(`Unknown target "${arg || ''}". Try: aerodactyl, lies, zenny, odysee, tradingbot, resume.`, 'shell-muted');
+        print(`Unknown target "${arg || ''}". Try: aerodactyl, lies, zenny, odysee, tradingbot, resume, home.`, 'shell-muted');
       } else if (cmd === 'wave') {
         window.dispatchEvent(new CustomEvent('twistedvis:wave-storm'));
+        chirp(780, .06);
         print('Dispatched topographic wave storm across the field.', 'shell-accent');
-      } else if (cmd === 'blueprint') {
+      } else if (cmd === 'blueprint' || cmd === 'theme') {
         const active = document.documentElement.getAttribute('data-theme') === 'blueprint';
         if (active) {
           document.documentElement.removeAttribute('data-theme');
-          print('Restored warm field-manual paper theme.');
+          try { localStorage.removeItem('twistedvis-theme'); } catch {}
+          print('Restored warm field-manual paper theme (saved across pages).');
         } else {
           document.documentElement.setAttribute('data-theme', 'blueprint');
-          print('Switched to Blueprint Oscilloscope mode. Run "blueprint" again to restore.', 'shell-accent');
+          try { localStorage.setItem('twistedvis-theme', 'blueprint'); } catch {}
+          print('Switched to Blueprint Oscilloscope mode (persisted across reloads and /resume/).', 'shell-accent');
         }
+      } else if (cmd === 'sound') {
+        soundOn = !soundOn;
+        if (soundOn) chirp(680, .05);
+        print(`Mechanical relay audio ${soundOn ? 'enabled' : 'muted'}.`, 'shell-accent');
+      } else if (cmd === 'stats') {
+        const theme = document.documentElement.getAttribute('data-theme') || 'field-paper';
+        const motionPref = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+        print(`Viewport: ${innerWidth}×${innerHeight} @ ${devicePixelRatio}x · Theme: ${theme} · Motion: ${motionPref} · Route: ${location.pathname}`);
       } else if (cmd === 'time') {
         const now = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date());
         print(`Pune, India (IST): ${now}`);
@@ -260,6 +306,7 @@
       } else {
         print(`Command not found: ${cmd}. Type "help" for available commands.`, 'shell-muted');
       }
+      chirp();
     }
 
     form.addEventListener('submit', (e) => {

@@ -25,3 +25,15 @@
   --signal: #6ce5ff;
   --forest: #0a141c;
 }
+
+@media print {
+  :root[data-theme="blueprint"] {
+    --ink: #fff;
+    --surface: #fff;
+    --paper: #171a17;
+    --muted: #444;
+    --line: #ccc;
+    --accent: #254c39;
+    --signal: #254c39;
+  }
+}

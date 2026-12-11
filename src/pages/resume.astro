@@ -1,6 +1,7 @@
 ---
 import SeoHead from '../components/SeoHead.astro';
 import PageBackground from '../components/PageBackground.astro';
+import FieldTerminal from '../components/FieldTerminal.astro';
 import '../styles/fonts.css';
 import '../styles/palette.css';
 
@@ -125,8 +126,15 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
         </div>
       </section>
 
-      <footer class="resume-footer" data-resume-reveal><span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis</span><a href="mailto:pranavpraveen0@gmail.com">contact ↗</a></footer>
+      <footer class="resume-footer" data-resume-reveal>
+        <span>© {new Date().getFullYear()} Pranav Praveen / TwistedVis</span>
+        <div class="resume-footer-actions">
+          <button type="button" class="resume-shell-btn" data-open-shell hidden>[~] shell</button>
+          <a href="mailto:pranavpraveen0@gmail.com">contact ↗</a>
+        </div>
+      </footer>
     </main>
+    <FieldTerminal />
   </body>
 </html>
 
@@ -254,8 +262,11 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
   .education-entry strong { color: var(--paper); font: 500 .72rem ui-monospace, Consolas, monospace; }
   .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .skills span { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--paper); background: var(--surface); font: .7rem ui-monospace, Consolas, monospace; }
-  .resume-footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
+  .skills span { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--paper); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: .7rem ui-monospace, Consolas, monospace; }
+  .resume-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
+  .resume-footer-actions { display: inline-flex; align-items: center; gap: 1rem; }
+  .resume-shell-btn { min-height: 2rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); color: var(--paper); font: .65rem ui-monospace, Consolas, monospace; cursor: pointer; }
+  .resume-shell-btn:hover { border-color: var(--accent); color: var(--accent); }
   .resume-footer a { color: var(--accent); }
   .back-link:hover, .contact-line a:hover, .resume-footer a:hover { color: var(--signal); }
   @media (max-width: 700px) {
@@ -289,7 +300,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
     @page { margin: 15mm; }
     :global(html), :global(body) { color: #111; color-scheme: light; background: #fff; font-size: 10.5pt; }
     .resume-page { width: 100%; }
-    .skip-link, .resume-header, .resume-nav, .section-label::before, .resume-project::after { display: none; }
+    .skip-link, .resume-header, .resume-nav, .resume-shell-btn, .section-label::before, .resume-project::after { display: none; }
     .resume-intro { padding: 0 0 1rem; overflow: visible; }
     .resume-section { display: block; padding: 1rem 0; }
     .section-label { margin: 0; min-height: auto; }

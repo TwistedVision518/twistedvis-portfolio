@@ -10,7 +10,9 @@ const tones: Record<string, [number, number, number]> = {
   skills: [39, 52, 43],   // dark forest (#27342b)
   contact: [148, 72, 26], // warm rust
 };
-const ink: [number, number, number] = [23, 26, 23]; // charcoal (#171a17)
+const blueprintTone: [number, number, number] = [108, 229, 255]; // cyan (#6ce5ff)
+const blueprintInk: [number, number, number] = [165, 216, 243];  // light drafting blue
+const paperInk: [number, number, number] = [23, 26, 23];         // charcoal (#171a17)
 
 const element = document.querySelector<HTMLCanvasElement>('[data-ambient-network]');
 const nctx = element?.getContext('2d');
@@ -20,6 +22,7 @@ if (element && nctx) {
   let w = 0, h = 0, dpr = 1;
   const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false, strength: 0 };
   const tint = [...tones.top] as [number, number, number];
+  const ink = [...paperInk] as [number, number, number];
   let scrollRaw = scrollY0();
   let scrollSmooth = scrollRaw;
   let velocity = 0;
@@ -263,10 +266,15 @@ if (element && nctx) {
     velocity += (instVel - velocity) * damp(dt, 140);
     if (Math.abs(velocity) < .005 && Math.abs(instVel) === 0) velocity = 0;
 
+    const isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
     const section = document.body.dataset.activeSection || 'top';
-    const target = tones[section] || tones.top;
-    const tintStep = damp(dt, 320);
-    for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * tintStep;
+    const target = isBlueprint ? blueprintTone : (tones[section] || tones.top);
+    const targetInk = isBlueprint ? blueprintInk : paperInk;
+    const tintStep = damp(dt, 280);
+    for (let i = 0; i < 3; i++) {
+      tint[i] += (target[i] - tint[i]) * tintStep;
+      ink[i] += (targetInk[i] - ink[i]) * tintStep;
+    }
 
     const ptrStep = damp(dt, 85);
     pointer.x += (pointer.tx - pointer.x) * ptrStep;

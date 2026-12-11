@@ -84,12 +84,18 @@ test('opens the field shell easter egg, runs commands, and toggles blueprint mod
   await input.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint');
 
-  await input.fill('blueprint');
-  await input.press('Enter');
+  await page.goto('/resume/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint');
+
+  await page.keyboard.press('Backquote');
+  const resumeDialog = page.getByRole('dialog', { name: /field shell/i });
+  const resumeInput = resumeDialog.getByLabel('Terminal command');
+  await resumeInput.fill('blueprint');
+  await resumeInput.press('Enter');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'blueprint');
 
   await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(resumeDialog).toBeHidden();
 });
 
 test('exposes complete SEO metadata and structured data graph', async ({ page }) => {
