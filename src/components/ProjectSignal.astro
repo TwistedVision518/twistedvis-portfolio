@@ -1,20 +1,30 @@
 ---
 interface Props {
   category: string;
+  projectId: string;
 }
 
-const { category } = Astro.props;
+const { category, projectId } = Astro.props;
+const diagrams: Record<string, { caption: string; stages: string[] }> = {
+  'aerodactyl-release': { caption: 'Release pipeline', stages: ['Source', 'Build', 'Release'] },
+  'aerodactyl-bring-up': { caption: 'Device layers', stages: ['Kernel', 'Vendor', 'Device'] },
+  lies: { caption: 'Traffic analysis', stages: ['Capture', 'Inspect', 'Export'] },
+  zenny: { caption: 'Recipe workflow', stages: ['Pantry', 'Plan', 'Meals'] },
+  odysee: { caption: 'Install layers', stages: ['Base', 'Services', 'Desktop'] },
+  tradingbot: { caption: 'Testnet order flow', stages: ['Order', 'Validate', 'Send'] },
+};
+
+const diagram = diagrams[projectId];
 ---
 
-<div class="project-signal" data-project-signal data-shape={category} aria-hidden="true">
-  <span class="signal-field"></span>
+<div class="project-signal" data-project-signal data-shape={category} data-plate={projectId} aria-hidden="true">
+  <span class="signal-caption">{diagram.caption}</span>
   <div class="signal-assembly">
+    <span class="signal-field"></span>
     <span class="signal-route"></span>
-    <span class="signal-node"></span>
-    <span class="signal-node"></span>
-    <span class="signal-node"></span>
+    {diagram.stages.map(stage => <span class="signal-node"><span>{stage}</span></span>)}
+    <span class="signal-scan"></span>
   </div>
-  <span class="signal-scan"></span>
 </div>
 
 <style>
@@ -22,167 +32,221 @@ const { category } = Astro.props;
     position: relative;
     align-self: center;
     width: 100%;
-    height: clamp(8.5rem, 16vw, 12rem);
     overflow: hidden;
     isolation: isolate;
     border: 1px solid var(--line);
-    border-radius: .25rem;
-    color: var(--tone);
+    color: var(--accent);
+    background: var(--surface);
+    --plate-rule: color-mix(in srgb, var(--paper) 13%, transparent);
+    --part-face: var(--surface);
+    --stage-ink: var(--paper);
+  }
+
+  .project-signal[data-plate="aerodactyl-release"] {
+    border-color: var(--forest);
+    color: #ff936b;
+    background: var(--forest);
+    --plate-rule: #93a09239;
+    --part-face: var(--forest);
+    --stage-ink: var(--surface);
+  }
+
+  .signal-caption {
+    position: absolute;
+    inset: .55rem .75rem auto;
+    padding-bottom: .32rem;
+    border-bottom: 1px solid var(--plate-rule);
+    color: var(--stage-ink);
+    font: .625rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .signal-assembly {
+    position: absolute;
+    inset: 1.85rem .75rem .7rem;
     background:
-      linear-gradient(color-mix(in srgb, var(--paper) 7%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--paper) 7%, transparent) 1px, transparent 1px),
-      var(--ink);
-    background-size: 1rem 1rem, 1rem 1rem, auto;
+      linear-gradient(var(--plate-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--plate-rule) 1px, transparent 1px);
+    background-size: .85rem .85rem;
     background-position: center;
   }
 
-  .project-signal::before {
+  .signal-assembly::before {
     position: absolute;
-    inset: .47rem;
-    content: '';
+    inset: 0;
     background:
-      linear-gradient(currentColor, currentColor) top left / .52rem 1px,
-      linear-gradient(currentColor, currentColor) top left / 1px .52rem,
-      linear-gradient(currentColor, currentColor) bottom right / .52rem 1px,
-      linear-gradient(currentColor, currentColor) bottom right / 1px .52rem;
+      linear-gradient(currentColor, currentColor) top left / .45rem 1px,
+      linear-gradient(currentColor, currentColor) top left / 1px .45rem,
+      linear-gradient(currentColor, currentColor) bottom right / .45rem 1px,
+      linear-gradient(currentColor, currentColor) bottom right / 1px .45rem;
     background-repeat: no-repeat;
-    opacity: .68;
+    content: '';
   }
 
   .signal-field {
     position: absolute;
-    inset: 15% 12%;
-    border: 1px dashed color-mix(in srgb, currentColor 34%, transparent);
-    border-radius: 50%;
-    opacity: .55;
-    transform: rotate(-23deg) scale(.86);
-  }
-
-  .signal-field::before, .signal-field::after {
-    position: absolute;
-    width: .25rem;
-    height: .25rem;
-    border-radius: 50%;
-    background: currentColor;
-    content: '';
-  }
-
-  .signal-field::before { inset: 12% 16% auto auto; }
-  .signal-field::after { inset: auto auto 7% 22%; }
-
-  .signal-assembly, .signal-scan { position: absolute; inset: 0; }
-
-  .signal-scan {
-    opacity: 0;
-    background: linear-gradient(currentColor, currentColor) center / 1px calc(100% - 1rem) no-repeat;
-    pointer-events: none;
+    inset: 14% 7%;
+    border-block: 1px dashed currentColor;
+    opacity: .17;
   }
 
   .signal-route {
     position: absolute;
-    inset: 50% 10% auto;
-    height: 1px;
-    background: currentColor;
-    opacity: .36;
+    inset: 50% 4% auto;
+    border-top: 1px solid currentColor;
   }
+
+  .signal-route::before, .signal-route::after {
+    position: absolute;
+    top: -.24rem;
+    width: .4rem;
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    background: var(--part-face);
+    content: '';
+  }
+
+  .signal-route::before { left: 0; }
+  .signal-route::after { right: 0; }
 
   .signal-node {
     position: absolute;
-    width: 22%;
-    height: 28%;
-    border: 1px solid color-mix(in srgb, currentColor 65%, var(--line));
-    border-radius: .24rem;
-    background: var(--surface);
+    inset: 33% auto auto var(--node-x);
+    display: grid;
+    width: 23%;
+    height: 34%;
+    min-height: 1.6rem;
+    place-items: center;
+    padding: .16rem;
+    border: 1px solid currentColor;
+    background: var(--part-face);
   }
 
-  .signal-node::before {
-    position: absolute;
-    inset: 22% auto auto 23%;
-    width: 2px;
-    height: 2px;
-    border-radius: 50%;
+  .signal-node > span {
+    color: var(--stage-ink);
+    font: clamp(.5rem, .85vw, .69rem)/1.1 var(--mono);
+  }
+
+  .signal-node:nth-of-type(3) { --node-x: 10%; }
+  .signal-node:nth-of-type(4) { --node-x: 38.5%; }
+  .signal-node:nth-of-type(5) { --node-x: 67%; }
+
+  [data-plate="aerodactyl-release"] .signal-node {
+    align-content: center;
+    gap: .55rem;
+    height: 44%;
+    inset-block-start: 28%;
+  }
+
+  [data-plate="aerodactyl-release"] .signal-node::before {
+    width: clamp(1rem, 2vw, 1.75rem);
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    content: '';
+  }
+
+  [data-plate="aerodactyl-release"] .signal-node:nth-of-type(3)::before {
+    background: repeating-linear-gradient(to bottom, transparent 0 19%, currentColor 19% 23%, transparent 23% 31%) center / 62% 65% no-repeat;
+  }
+
+  [data-plate="aerodactyl-release"] .signal-node:nth-of-type(4)::before {
+    background:
+      linear-gradient(currentColor, currentColor) center / 64% 1px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1px 64% no-repeat;
+  }
+
+  [data-plate="aerodactyl-release"] .signal-node:nth-of-type(5) {
+    border-inline-start-width: 3px;
+  }
+
+  [data-plate="aerodactyl-release"] .signal-node:nth-of-type(5)::before {
     background: currentColor;
-    content: '';
+    border: 0;
+    clip-path: polygon(46% 10%, 54% 10%, 54% 70%, 72% 52%, 78% 58%, 50% 86%, 22% 58%, 28% 52%, 46% 70%);
   }
 
-  .signal-node::after {
-    position: absolute;
-    inset: 55% 18% auto;
-    height: .3rem;
-    content: '';
-    border-block: 1px solid currentColor;
-    opacity: .45;
+  [data-plate="aerodactyl-bring-up"] .signal-node,
+  [data-shape="linux"] .signal-node {
+    inset-inline-start: 27%;
+    width: 46%;
+    height: 20%;
+    min-height: 1.3rem;
   }
 
-  .signal-node:nth-of-type(2) { inset: 36% auto auto 14%; }
-  .signal-node:nth-of-type(3) { inset: 36% auto auto 39%; }
-  .signal-node:nth-of-type(4) { inset: 36% auto auto 64%; }
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node:nth-of-type(3) { inset-block-start: 10%; }
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node:nth-of-type(4) { inset-block-start: 40%; }
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node:nth-of-type(5) { inset-block-start: 70%; }
 
-  [data-shape="android"] .signal-node {
-    left: 33%;
-    width: 34%;
-    height: 36%;
-    transform: rotate(-24deg) skewX(24deg);
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-route {
+    inset: 7% 50%;
+    border-top: 0;
+    border-left: 1px solid currentColor;
   }
-  [data-shape="android"] .signal-node:nth-of-type(2) { top: 45%; }
-  [data-shape="android"] .signal-node:nth-of-type(3) { top: 34%; }
-  [data-shape="android"] .signal-node:nth-of-type(4) { top: 23%; }
 
-  [data-shape="security"] .signal-route {
-    inset: 23% 25%;
-    height: auto;
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-route::before { inset: 0 auto auto -.24rem; }
+  :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-route::after { inset: auto auto 0 -.24rem; }
+
+  [data-plate="aerodactyl-bring-up"] .signal-node:nth-of-type(3) { translate: -18%; }
+  [data-plate="aerodactyl-bring-up"] .signal-node:nth-of-type(5) { translate: 18%; }
+
+  [data-shape="security"] .signal-field {
+    inset: 14% 12%;
     border: 1px dashed currentColor;
     border-radius: 50%;
-    background: none;
-    transform: rotate(-22deg);
+    transform: rotate(-15deg);
   }
+
   [data-shape="security"] .signal-node {
-    width: 13%;
-    height: auto;
-    aspect-ratio: 1;
+    height: 28%;
     border-radius: 50%;
   }
-  [data-shape="security"] .signal-node::before { inset: calc(50% - 1px) auto auto calc(50% - 1px); }
-  [data-shape="security"] .signal-node::after { content: none; }
-  [data-shape="security"] .signal-node:nth-of-type(2) { inset: 53% auto auto 21%; }
-  [data-shape="security"] .signal-node:nth-of-type(3) { inset: 40% auto auto 43.5%; }
-  [data-shape="security"] .signal-node:nth-of-type(4) { inset: 24% auto auto 67%; }
 
-  [data-shape="linux"] .signal-node { left: 22%; width: 56%; height: 16%; }
-  [data-shape="linux"] .signal-node:nth-of-type(2) { top: 24%; }
-  [data-shape="linux"] .signal-node:nth-of-type(3) { top: 43%; }
-  [data-shape="linux"] .signal-node:nth-of-type(4) { top: 62%; }
-  [data-shape="linux"] .signal-node::before { top: calc(50% - 1px); }
-  [data-shape="linux"] .signal-node::after { inset: 46% 20% auto 42%; height: 0; border-block-end: 0; }
+  [data-shape="security"] .signal-node:nth-of-type(3) { inset-block-start: 57%; }
+  [data-shape="security"] .signal-node:nth-of-type(4) { inset-block-start: 36%; }
+  [data-shape="security"] .signal-node:nth-of-type(5) { inset-block-start: 15%; }
+  [data-shape="security"] .signal-route { transform: rotate(-19deg); }
 
-  @media (max-width: 760px) {
-    .project-signal { height: 7rem; max-width: 14rem; }
-  }
+  [data-plate="zenny"] .signal-node { border-radius: 1rem; }
+  [data-plate="tradingbot"] .signal-node:nth-of-type(4) { border-block-width: 2px; }
 
-  :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-field { opacity: 1; }
+  .signal-scan { display: none; }
+
+  :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-field { opacity: .5; }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(.work-item:is(:focus-within, :target)) .project-signal { --diagram-entry: 1; }
 
     .signal-field {
-      transform: rotate(calc(-43deg + 31deg * var(--diagram-entry, 1))) scale(calc(.8 + .2 * var(--diagram-entry, 1)));
+      scale: calc(.77 + .23 * var(--diagram-entry, 1));
       transition: opacity 240ms var(--ease);
     }
-    .signal-route { clip-path: inset(0 calc(100% * (1 - var(--diagram-entry, 1))) 0 0); }
+
+    .signal-route { clip-path: inset(-.4rem calc(111% * (1 - var(--diagram-entry, 1)) - .4rem) -.4rem -.4rem); }
+
+    :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-route {
+      clip-path: inset(-.4rem -.4rem calc(111% * (1 - var(--diagram-entry, 1)) - .4rem) -.4rem);
+    }
+
     .signal-node {
       --locked: clamp(0, calc(var(--diagram-entry, 1) * 1.75 - var(--order, 0)), 1);
-      translate: calc((1 - var(--locked)) * var(--part-x, 0px)) calc((1 - var(--locked)) * var(--part-y, 16px));
-      opacity: calc(.28 + var(--locked) * .72);
+      transform: translate(calc((1 - var(--locked)) * var(--part-x, 0px)), calc((1 - var(--locked)) * var(--part-y, 16px)));
+      opacity: calc(.2 + var(--locked) * .8);
     }
-    .signal-node:nth-of-type(2) { --part-x: -24px; --part-y: 18px; }
-    .signal-node:nth-of-type(3) { --order: .32; }
-    .signal-node:nth-of-type(4) { --order: .65; --part-x: 24px; --part-y: -20px; }
-    [data-shape="android"] .signal-node { --part-x: 0px; }
-    [data-shape="android"] .signal-node:nth-of-type(2) { --part-y: 28px; }
-    [data-shape="android"] .signal-node:nth-of-type(4) { --part-y: -32px; }
+
+    .signal-node:nth-of-type(3) { --part-x: -24px; --part-y: 20px; }
+    .signal-node:nth-of-type(4) { --order: .32; }
+    .signal-node:nth-of-type(5) { --order: .65; --part-x: 24px; --part-y: -22px; }
+    :is([data-plate="aerodactyl-bring-up"], [data-shape="linux"]) .signal-node { --part-x: 0px; }
+
     .signal-scan {
-      opacity: clamp(0, calc(4 * min(var(--diagram-entry, 1), 1 - var(--diagram-entry, 1))), .6);
+      position: absolute;
+      display: block;
+      inset: 0;
+      background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+      opacity: clamp(0, calc(3 * min(var(--diagram-entry, 1), 1 - var(--diagram-entry, 1))), .5);
       transform: translateX(calc(100% * (var(--diagram-entry, 1) - .5)));
+      pointer-events: none;
     }
   }
 </style>

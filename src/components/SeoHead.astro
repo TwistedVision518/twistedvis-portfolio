@@ -11,7 +11,7 @@ const site = Astro.site ?? Astro.url;
 const home = new URL(sitePages.portfolio.path, site).href;
 const canonical = new URL(path, site).href;
 const image = new URL('/og-image.png', site).href;
-const imageAlt = 'TwistedVis portfolio card. Systems with personality by Pranav Praveen.';
+const imageAlt = 'TwistedVis portfolio card. Building close to the metal. Android, Linux, and security work by Pranav Praveen.';
 const profile = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -35,7 +35,7 @@ const profile = {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="theme-color" content="#0e0c1a" />
+<meta name="theme-color" content="#e9e5d8" />
 <link rel="canonical" href={canonical} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:type" content="profile" />

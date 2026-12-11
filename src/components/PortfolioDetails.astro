@@ -79,6 +79,9 @@ const toolGroups = [
   }
 
   .profile-board {
+    --board: #27342b;
+    --board-mark: #e39672;
+    --board-grid: #e7e2ce20;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -87,19 +90,18 @@ const toolGroups = [
     min-height: 9rem;
     margin-top: clamp(1.4rem, 4vw, 3rem);
     overflow: clip;
-    border: 1px solid var(--line);
-    border-radius: .85rem;
+    border: 1px solid var(--board);
     background:
-      linear-gradient(#80e8ff16 1px, transparent 1px) center / 1.2rem 1.2rem,
-      linear-gradient(90deg, #80e8ff16 1px, transparent 1px) center / 1.2rem 1.2rem,
-      var(--ink);
+      linear-gradient(var(--board-grid) 1px, transparent 1px) center / 1.2rem 1.2rem,
+      linear-gradient(90deg, var(--board-grid) 1px, transparent 1px) center / 1.2rem 1.2rem,
+      var(--board);
   }
 
   .profile-board::before {
     position: absolute;
     inset: .58rem;
     content: '';
-    color: #80e8ff80;
+    color: #e7e2ce8a;
     background:
       linear-gradient(currentColor, currentColor) top left / 1rem 1px,
       linear-gradient(currentColor, currentColor) top left / 1px 1rem,
@@ -113,27 +115,25 @@ const toolGroups = [
     width: clamp(2.8rem, 8vw, 5.25rem);
     aspect-ratio: 1;
     rotate: 45deg;
-    border: 1px solid var(--signal);
-    border-radius: .45rem;
-    background: var(--surface);
+    border: 1px solid var(--board-mark);
+    background: var(--board);
   }
 
   .profile-core::before, .profile-core::after {
     position: absolute;
     content: '';
-    border: 1px solid #81e8ffb8;
-    border-radius: .2rem;
+    border: 1px solid var(--board-mark);
   }
 
   .profile-core::before { inset: 25%; }
-  .profile-core::after { inset: 43%; background: var(--signal); }
+  .profile-core::after { inset: 43%; background: var(--board-mark); }
 
   .profile-board > i {
     position: absolute;
     left: 9%;
     right: 9%;
     height: 1px;
-    background: color-mix(in srgb, var(--signal) 48%, var(--ink));
+    background: color-mix(in srgb, var(--board-mark) 66%, var(--board));
   }
 
   .profile-board > i:nth-of-type(1) { top: 35%; rotate: 11deg; }
@@ -144,9 +144,8 @@ const toolGroups = [
     position: absolute;
     width: .4rem;
     aspect-ratio: 1;
-    border: 1px solid #81e8ffc2;
-    border-radius: 50%;
-    background: var(--ink);
+    border: 1px solid var(--board-mark);
+    background: var(--board);
   }
 
   .profile-board > b:nth-of-type(1) { inset: 29% auto auto 20%; }
@@ -157,7 +156,7 @@ const toolGroups = [
   .profile-scan {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent calc(50% - .5px), #81e8ff75 calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+    background: linear-gradient(90deg, transparent calc(50% - .5px), var(--board-mark) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
     opacity: 0;
   }
 
@@ -165,7 +164,7 @@ const toolGroups = [
     min-width: 0;
     padding: clamp(1.2rem, 3.4vw, 2.55rem);
     border: 1px solid var(--line);
-    border-radius: .85rem;
+    border-block-start: 2px solid var(--paper);
     background: var(--surface);
   }
 
@@ -209,15 +208,14 @@ const toolGroups = [
     gap: .55rem;
     padding: .45rem .68rem;
     border: 1px solid var(--line);
-    border-radius: .43rem;
     color: var(--paper);
-    background: #19142a;
+    background: var(--surface);
     font: .73rem/1.25 var(--mono);
     transition: border-color .2s, background-color .2s;
   }
 
   .profile-links a span { color: var(--signal); }
-  .profile-links a:is(:hover, :focus-visible) { border-color: var(--signal); background: #1e2a3c; }
+  .profile-links a:is(:hover, :focus-visible) { border-color: var(--signal); background: var(--ink); }
 
   .profile-education {
     display: grid;
@@ -254,14 +252,14 @@ const toolGroups = [
     gap: 1.1rem;
     padding: clamp(1.1rem, 2.8vw, 2rem);
     border: 1px solid var(--line);
-    border-radius: .75rem;
+    border-block-start: 2px solid var(--module-tone);
     background: var(--surface);
     transition: border-color .25s;
   }
 
   .stack-module[data-color="signal"] { --module-tone: var(--signal); }
-  .stack-module[data-color="mint"] { --module-tone: #9ce1b6; }
-  .stack-module[data-color="amber"] { --module-tone: #fac48f; }
+  .stack-module[data-color="mint"] { --module-tone: #40594b; }
+  .stack-module[data-color="amber"] { --module-tone: #745232; }
   .stack-module:hover { border-color: color-mix(in srgb, var(--module-tone) 65%, var(--line)); }
 
   .stack-module-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -280,7 +278,6 @@ const toolGroups = [
     display: block;
     width: .22rem;
     height: 40%;
-    border-radius: .2rem;
     background: var(--module-tone);
     opacity: .56;
   }
@@ -292,7 +289,6 @@ const toolGroups = [
   .module-tools li {
     padding: .5rem .66rem;
     border: 1px solid var(--line);
-    border-radius: .36rem;
     color: var(--muted);
     background: var(--ink);
     font: .75rem/1.25 var(--mono);

@@ -1,4 +1,3 @@
-import { springValue } from 'motion';
 import { animate } from 'motion/mini';
 import './work';
 
@@ -65,36 +64,5 @@ if (copyEmail && copyStatus && email && navigator.clipboard) {
     } finally {
       copyEmail.disabled = false;
     }
-  });
-}
-
-const hero = document.querySelector<HTMLElement>('.hero');
-if (hero) {
-  let pendingFrame = 0;
-  const pointerMotion = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const pointerSpring = { stiffness: 180, damping: 22, mass: .65 };
-  const orbitX = springValue(0, pointerSpring);
-  const orbitY = springValue(0, pointerSpring);
-  orbitX.on('change', (value) => hero.style.setProperty('--orbit-pan-x', `${value}px`));
-  orbitY.on('change', (value) => hero.style.setProperty('--orbit-pan-y', `${value}px`));
-
-  hero.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || !pointerMotion.matches) return;
-    cancelAnimationFrame(pendingFrame);
-    pendingFrame = requestAnimationFrame(() => {
-      const { left, top, width, height } = hero.getBoundingClientRect();
-      orbitX.set(((event.clientX - left) / width - .5) * 56);
-      orbitY.set(((event.clientY - top) / height - .5) * 38);
-    });
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => {
-    cancelAnimationFrame(pendingFrame);
-    orbitX.set(0);
-    orbitY.set(0);
-  });
-  pointerMotion.addEventListener('change', () => {
-    cancelAnimationFrame(pendingFrame);
-    orbitX.jump(0);
-    orbitY.jump(0);
   });
 }

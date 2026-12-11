@@ -72,12 +72,6 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
       </header>
 
       <section class="resume-intro" id="resume-content" aria-labelledby="resume-title" tabindex="-1">
-        <div class="resume-orbit" aria-hidden="true">
-          <span class="resume-orbit-ring"></span>
-          <span class="resume-orbit-ring"></span>
-          <span class="resume-orbit-ring"></span>
-          <span class="resume-orbit-core"></span>
-        </div>
         <p class="eyebrow">Pranav Praveen / TwistedVis</p>
         <h1 id="resume-title"><span>Custom ROM maintainer</span> <em>and systems builder.</em></h1>
         <p class="summary">I work close to the machine across Android platform code, Linux systems, security tooling, and the interfaces that make technical work usable.</p>
@@ -214,7 +208,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
 
 <style>
   :global(*) { box-sizing: border-box; }
-  :global(html) { background: var(--ink); color-scheme: dark; }
+  :global(html) { background: var(--ink); color-scheme: light; }
   :global(body) { margin: 0; color: var(--paper); background: var(--ink); font-family: Geist, system-ui, sans-serif; }
   :global(a) { color: inherit; text-decoration: none; }
   :global(button) { color: inherit; font: inherit; }
@@ -224,48 +218,28 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .skip-link:focus { transform: none; }
   .resume-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); font: .68rem ui-monospace, Consolas, monospace; text-transform: uppercase; }
   .back-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); }
-  .resume-header button { min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--accent); border-radius: .45rem; color: var(--ink); background: var(--accent); cursor: pointer; font-size: .65rem; text-transform: uppercase; }
+  .resume-header button { min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--accent); color: var(--ink); background: var(--accent); cursor: pointer; font-size: .65rem; text-transform: uppercase; }
   .resume-header button:hover { background: var(--accent-hover); }
-  .resume-intro { position: relative; isolation: isolate; padding: clamp(3.5rem, 9vw, 7rem) 0 clamp(3.25rem, 7vw, 5.75rem); }
-  .resume-orbit {
-    position: absolute;
-    z-index: -1;
-    inset-block-start: 50%;
-    inset-inline-end: 1%;
-    width: clamp(12rem, 38%, 26rem);
-    aspect-ratio: 1;
-    transform: translateY(-50%);
-    border-radius: 50%;
-    background:
-      repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 1.35rem),
-      repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 1.35rem);
-    mask-image: radial-gradient(circle, #000 14%, #000 40%, transparent 72%);
-    pointer-events: none;
-  }
-  .resume-orbit-ring { position: absolute; inset: 12%; border: 1px solid color-mix(in srgb, var(--accent) 56%, transparent); border-radius: 50%; transform: rotate(-29deg) scaleY(.58); }
-  .resume-orbit-ring:nth-child(2) { inset: 16%; border-color: color-mix(in srgb, var(--signal) 52%, transparent); transform: rotate(33deg) scaleY(.74); }
-  .resume-orbit-ring:nth-child(3) { inset: 24%; border-style: dashed; transform: rotate(-5deg); }
-  .resume-orbit-ring:first-child::after { content: ''; position: absolute; inset: 11% 14% auto auto; width: .4rem; height: .4rem; border-radius: 50%; background: var(--signal); }
-  .resume-orbit-core { position: absolute; inset: 46%; border: 1px solid var(--signal); background: var(--surface); border-radius: .2rem; transform: rotate(45deg); }
+  .resume-intro { padding: clamp(2rem, 6vw, 4.6rem) 0 clamp(2.2rem, 5vw, 4.2rem); }
   .eyebrow, .section-label, .project-type, .project-stack, .contact-line, .project-links, .resume-footer { font-family: ui-monospace, Consolas, monospace; }
   .eyebrow, .section-label { color: var(--signal); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
   h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.047em; }
   h1 { margin: 1.2rem 0 1.55rem; font-size: clamp(2.45rem, 7.5vw, 5.25rem); line-height: 1.04; }
   h1 > span, h1 > em { display: block; }
-  h1 em { color: var(--accent); font-style: normal; }
+  h1 em { color: var(--accent); font-family: var(--font-editorial); font-weight: 400; letter-spacing: -.07em; }
   .summary { max-width: 40rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
   .contact-line { display: flex; flex-wrap: wrap; gap: .8rem 1.3rem; margin-top: 1.65rem; color: var(--muted); font-size: .72rem; }
   .contact-line a { color: var(--paper); border-bottom: 1px solid var(--line); }
-  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; }
+  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--surface); border: 1px solid var(--line); }
   .resume-nav a { display: grid; place-items: center; min-height: 2.85rem; padding: .65rem .35rem; position: relative; color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-nav a + a { border-inline-start: 1px solid var(--line); }
   .resume-nav a:is(:hover, [aria-current]) { color: var(--paper); background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .resume-nav a[aria-current]::after { content: ''; position: absolute; inset: 0 24% auto; height: 1px; background: var(--signal); }
   .resume-section { display: grid; grid-template-columns: minmax(7rem, .55fr) minmax(0, 2.45fr); gap: clamp(1.4rem, 6vw, 4.5rem); padding: clamp(3.25rem, 8vw, 6rem) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 3.65rem; }
   .section-label { display: flex; gap: .65rem; align-items: center; align-self: start; min-height: 1.2rem; margin-top: .5rem; }
-  .section-label::before { content: ''; width: .32rem; height: .32rem; flex: 0 0 auto; border: 1px solid var(--signal); border-radius: 50%; }
+  .section-label::before { content: ''; width: .32rem; height: .32rem; flex: 0 0 auto; border: 1px solid var(--signal); }
   h2 { margin-bottom: 1.8rem; font-size: clamp(2.15rem, 5.5vw, 4.35rem); line-height: 1.04; }
-  h2 span { color: var(--muted); }
+  h2 span { color: var(--muted); font-family: var(--font-editorial); font-weight: 400; font-style: italic; }
   .resume-section > div:last-child > p { max-width: 42rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
   .resume-project { isolation: isolate; position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1rem, 4vw, 2rem); padding: 1.75rem 0; border-top: 1px solid var(--line); }
   .resume-project::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--surface); opacity: 0; pointer-events: none; }
@@ -275,12 +249,12 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .resume-project p { margin: 0 0 .65rem; color: var(--muted); line-height: 1.5; }
   .resume-project .project-stack { color: var(--muted); font-size: .68rem; }
   .project-links { display: flex; flex-wrap: wrap; gap: .6rem; font-size: .72rem; }
-  .project-links a { display: inline-flex; align-items: center; min-height: 2.2rem; padding: .28rem .55rem; color: var(--accent); border: 1px solid var(--line); border-radius: .35rem; }
+  .project-links a { display: inline-flex; align-items: center; min-height: 2.2rem; padding: .28rem .55rem; color: var(--accent); border: 1px solid var(--line); }
   .project-links a:hover { background: var(--surface); border-color: var(--accent); }
   .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
   .education-entry strong { color: var(--paper); font: 500 .72rem ui-monospace, Consolas, monospace; }
   .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .skills span { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .42rem; color: var(--paper); background: var(--surface); font: .7rem ui-monospace, Consolas, monospace; }
+  .skills span { padding: .7rem .8rem; border: 1px solid var(--line); color: var(--paper); background: var(--surface); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
   .resume-footer a { color: var(--accent); }
   .back-link:hover, .contact-line a:hover, .resume-footer a:hover { color: var(--signal); }
@@ -290,7 +264,6 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
     .section-label { margin-top: 0; }
     .resume-project { grid-template-columns: 1fr; gap: .8rem; }
     .education-entry { flex-direction: column; gap: .4rem; }
-    .resume-orbit { inset-inline-end: 0; inset-block-start: 45%; opacity: .55; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     :global(html) { scroll-behavior: smooth; }
@@ -302,28 +275,21 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
     .resume-intro h1 { animation-delay: 65ms; }
     .resume-intro .summary { animation-delay: 125ms; }
     .resume-intro .contact-line { animation-delay: 180ms; }
-    .resume-orbit { animation: resume-orbit-entrance .85s var(--resume-ease) both; }
     @keyframes resume-entrance {
       from { opacity: .65; transform: translateY(.7rem); }
       to { opacity: 1; transform: none; }
     }
-    @keyframes resume-orbit-entrance {
-      from { opacity: 0; transform: translateY(-50%) rotate(-14deg) scale(.88); }
-      to { transform: translateY(-50%); }
-    }
     @supports (animation-timeline: scroll()) {
       .resume-nav::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); transform-origin: left; animation: resume-progress linear both; animation-timeline: scroll(root block); pointer-events: none; }
-      .resume-orbit { animation: resume-orbit-entrance .85s var(--resume-ease) both, resume-orbit-turn linear both; animation-timeline: auto, scroll(root block); }
       .resume-project::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--accent); opacity: .45; transform-origin: left; animation: resume-progress linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; pointer-events: none; }
       @keyframes resume-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-      @keyframes resume-orbit-turn { to { rotate: 24deg; } }
     }
   }
   @media print {
     @page { margin: 15mm; }
     :global(html), :global(body) { color: #111; color-scheme: light; background: #fff; font-size: 10.5pt; }
     .resume-page { width: 100%; }
-    .skip-link, .resume-header, .resume-nav, .resume-orbit, .section-label::before, .resume-project::after { display: none; }
+    .skip-link, .resume-header, .resume-nav, .section-label::before, .resume-project::after { display: none; }
     .resume-intro { padding: 0 0 1rem; overflow: visible; }
     .resume-section { display: block; padding: 1rem 0; }
     .section-label { margin: 0; min-height: auto; }

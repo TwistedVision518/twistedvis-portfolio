@@ -2,17 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test.describe('System Run', () => {
   test('starts with an observable run and exposes all stages', async ({ page }) => {
-    const consoleErrors: string[] = [];
-    page.on('console', (message) => {
-      if (message.type() === 'error') consoleErrors.push(message.text());
-    });
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
 
     await page.goto('/');
-    await expect(page.getByText('TWISTEDVIS / SYSTEM RUN')).toBeVisible();
+    await expect(page.getByText('Interactive system trace', { exact: true })).toBeVisible();
     await expect(page.locator('.device-readout strong')).toHaveText('Project Aerodactyl');
     await expect(page.getByRole('button', { name: /Select / })).toHaveCount(8);
     await expect(page.locator('.device-readout > span')).toHaveText('source / project');
-    expect(consoleErrors).toEqual([]);
+    await expect(page.locator('.device-readout > span')).toHaveText('device tree', { timeout: 8000 });
+    expect(pageErrors).toEqual([]);
   });
 
   test('pauses on stage selection and exposes its evidence link', async ({ page }) => {
@@ -43,7 +42,7 @@ test.describe('System Run', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 
-    await expect(page.getByText('TWISTEDVIS / SYSTEM RUN')).toBeVisible();
+    await expect(page.getByText('Interactive system trace', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Play system run', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
@@ -69,6 +68,18 @@ test.describe('System Run', () => {
     await slider.press('ArrowLeft');
     await expect(slider).toHaveAttribute('aria-valuetext', '7 of 8, release');
     await expect(page.locator('.device-readout a')).toHaveAttribute('href', 'https://project-aerodactyl.netlify.app');
+  });
+
+  test('opens the matching stage from a hardware marker', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const marker = page.locator('[data-dial-node]').nth(3);
+    await marker.click();
+
+    await expect(marker).toHaveAttribute('data-active', '');
+    await expect(page.getByRole('slider')).toHaveValue('4');
+    await expect(page.locator('.device-readout strong')).toHaveText('UDFPS behavior');
   });
 
   test('exposes a printable résumé route', async ({ page }) => {

@@ -2,13 +2,33 @@
 import { systemTrace } from '../data/systemTrace';
 
 const initial = systemTrace[0];
+const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80, 63], [60, 80]];
 ---
 <section class="hero-device" data-system-trace aria-label="Interactive system trace" data-state="idle" data-tone={initial.tone}>
   <div class="device-topline">
-    <span>TWISTEDVIS / SYSTEM RUN</span>
+    <span>Interactive system trace</span>
     <span class="device-live"><i aria-hidden="true"></i><span data-state-label>idle</span></span>
   </div>
 
+  <div class="trace-plate" aria-hidden="true">
+    <img
+      src="/images/field-board.webp"
+      srcset="/images/field-board-small.webp 640w, /images/field-board.webp 1200w"
+      sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 1200px) 46vw, 600px"
+      alt=""
+      width="1200"
+      height="800"
+      fetchpriority="high"
+    />
+    <div class="trace-plate-grid">
+      {targets.map(([x, y], index) => <i class="trace-dial-node" data-dial-node data-active={index === 0 ? 'true' : undefined} style={`--target-x: ${x}%; --target-y: ${y}%`}></i>)}
+      <div class="trace-cursor">
+        <i class="trace-dial-wave" data-dial-wave></i>
+        <i class="trace-dial-wave trace-dial-wave--echo" data-dial-echo></i>
+      </div>
+    </div>
+    <span class="trace-plate-caption">Illustrative board</span>
+  </div>
   <div class="device-screen">
     <div class="device-telemetry">
       <div class="device-readouts">
@@ -21,19 +41,13 @@ const initial = systemTrace[0];
           </div>
         ))}
       </div>
-      <div class="trace-dial" aria-hidden="true">
-        <i class="trace-dial-arm"></i>
-        <i class="trace-dial-wave" data-dial-wave></i>
-        <i class="trace-dial-wave trace-dial-wave--echo" data-dial-echo></i>
-        {systemTrace.map((_, index) => <i class="trace-dial-node" data-dial-node data-active={index === 0 ? 'true' : undefined} style={`--node-angle: ${index / systemTrace.length}turn`}></i>)}
-      </div>
     </div>
     <div class="device-scrubber" data-trace-controls hidden>
       <label for="trace-scrub">Scrub the signal</label>
       <div class="device-scrub-track">
         <div class="device-meter" aria-hidden="true">
-          {systemTrace.map((stage, index) => (
-            <span class:list={['meter-segment', { 'is-active': index === 0 }]} data-meter={stage.tone}><i></i></span>
+          {systemTrace.map((_, index) => (
+            <span class:list={['meter-segment', { 'is-active': index === 0 }]}><i></i></span>
           ))}
         </div>
         <input id="trace-scrub" type="range" min="1" max={systemTrace.length} step="1" value="1" aria-valuetext={`1 of ${systemTrace.length}, ${initial.label}`} />
@@ -69,7 +83,6 @@ const initial = systemTrace[0];
     const wave = trace.querySelector<HTMLElement>('[data-dial-wave]')!;
     const echo = trace.querySelector<HTMLElement>('[data-dial-echo]')!;
     const scrubber = trace.querySelector<HTMLInputElement>('#trace-scrub')!;
-    const hero = trace.closest<HTMLElement>('.hero');
     const readouts = [...trace.querySelectorAll<HTMLElement>('[data-readout]')];
     let readout = readouts[0];
     const stateLabel = trace.querySelector<HTMLElement>('[data-state-label]')!;
@@ -115,9 +128,8 @@ const initial = systemTrace[0];
     function renderStage(direction: number) {
       const stage = systemTrace[index];
       trace!.dataset.tone = stage.tone;
-      const phase = `${index / systemTrace.length}turn`;
-      trace!.style.setProperty('--trace-phase', phase);
-      hero?.style.setProperty('--trace-phase', phase);
+      trace!.style.setProperty('--trace-x', nodes[index].style.getPropertyValue('--target-x'));
+      trace!.style.setProperty('--trace-y', nodes[index].style.getPropertyValue('--target-y'));
       scrubber.value = String(index + 1);
       scrubber.setAttribute('aria-valuetext', `${index + 1} of ${systemTrace.length}, ${stage.label}`);
       count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(systemTrace.length).padStart(2, '0')}`;
@@ -203,6 +215,11 @@ const initial = systemTrace[0];
     scrubber.addEventListener('input', () => selectManually(scrubber.valueAsNumber - 1));
     scrubber.addEventListener('focus', holdEvidenceLink);
 
+    nodes.forEach((node, position) => {
+      node.addEventListener('click', () => selectManually(position));
+    });
+    trace.setAttribute('data-inspectable', '');
+
     stages.forEach((button, position) => {
       button.addEventListener('click', () => {
         selectManually(position);
@@ -258,3 +275,177 @@ const initial = systemTrace[0];
     });
   }
 </script>
+
+<style>
+  .hero-device {
+    --trace-x: 55%;
+    --trace-y: 32%;
+    --trace-rule: #758074;
+    --trace-muted: #c5ccbd;
+    --tone: #ffab81;
+    border: 1px solid var(--forest);
+    background: var(--forest);
+    color: var(--surface);
+  }
+  .hero-device[data-tone="ochre"] { --tone: #f5c57c; }
+  .hero-device[data-tone="red"] { --tone: #ff9d90; }
+  .hero-device[data-tone="green"] { --tone: #b4d6b1; }
+  .hero-device :is(a, button, input):focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: 3px;
+  }
+
+  .device-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .7rem .9rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font: 650 .68rem/1.4 var(--mono);
+  }
+  .device-live { display: inline-flex; align-items: center; gap: .45rem; color: var(--trace-muted); }
+  .device-live i { width: .42rem; aspect-ratio: 1; background: var(--tone); }
+  [data-state="playing"] .device-live { color: var(--tone); }
+
+  .trace-plate { position: relative; aspect-ratio: 2.05; overflow: clip; background: #1f281f; }
+  .trace-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .trace-plate-grid {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #e8e3c817 1px, transparent 1px),
+      linear-gradient(#e8e3c817 1px, transparent 1px);
+    background-size: 12.5% 25%;
+  }
+  .trace-dial-node {
+    position: absolute;
+    inset: var(--target-y) auto auto var(--target-x);
+    width: 6px;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid #f2e7cb;
+    background: #202b24;
+  }
+  .trace-dial-node[data-active] { border-color: var(--tone); background: var(--tone); }
+  [data-inspectable] .trace-dial-node { z-index: 1; cursor: pointer; }
+  [data-inspectable] .trace-dial-node::before { content: ''; position: absolute; inset: -12px; }
+  [data-inspectable] .trace-dial-node:hover { outline: 1px solid var(--tone); outline-offset: 4px; }
+  .trace-cursor {
+    position: absolute;
+    inset: 0;
+    color: var(--tone);
+    transform: translate(var(--trace-x), var(--trace-y));
+    transition: transform .42s var(--ease);
+  }
+  .trace-cursor::before, .trace-dial-wave {
+    position: absolute;
+    inset: -14px auto auto -14px;
+    width: 28px;
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+  }
+  .trace-cursor::before { content: ''; }
+  .trace-dial-wave { opacity: 0; }
+  .trace-dial-wave--echo { border-style: dashed; }
+  .trace-plate-caption {
+    position: absolute;
+    pointer-events: none;
+    inset: auto auto .6rem .65rem;
+    padding: .25rem .38rem;
+    background: #171a17;
+    color: #ece5d3;
+    font: .59rem/1.25 var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .device-screen { padding: .78rem .9rem .42rem; border-top: 1px solid var(--trace-rule); }
+  .device-readouts { display: grid; }
+  .device-frame { display: grid; grid-area: 1 / 1; align-content: start; gap: .2rem; }
+  .device-frame[inert] { visibility: hidden; }
+  .device-frame > span { color: var(--tone); font: .66rem/1.35 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+  .device-frame strong { font-size: clamp(1.22rem, 2.3vw, 1.72rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.12; }
+  .device-frame p { max-width: 43ch; color: var(--trace-muted); font-size: .86rem; line-height: 1.45; }
+  .device-frame a {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 1.55rem;
+    padding-block: .24rem;
+    font: .68rem/1.3 var(--mono);
+    text-decoration: underline;
+    text-decoration-color: var(--trace-rule);
+    text-underline-offset: .23em;
+  }
+  .device-frame a:hover { color: var(--tone); }
+
+  .device-scrubber { margin-top: .25rem; }
+  .device-scrubber label { display: block; color: var(--trace-muted); font: .64rem/1 var(--mono); }
+  .device-scrub-track { position: relative; }
+  .device-meter {
+    position: absolute;
+    inset: 50% .25rem auto;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: .28rem;
+    transform: translateY(-50%);
+  }
+  .meter-segment { height: 3px; background: var(--trace-rule); }
+  .meter-segment.is-active { background: color-mix(in srgb, var(--tone) 35%, var(--forest)); }
+  .meter-segment i { display: block; height: 100%; background: var(--tone); transform: scaleX(0); transform-origin: left; }
+  .meter-segment.is-filled i { transform: none; }
+  .device-scrub-track input {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1.85rem;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    color: var(--tone);
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .device-scrub-track input::-webkit-slider-runnable-track { height: .85rem; background: transparent; }
+  .device-scrub-track input::-moz-range-track { height: .85rem; background: transparent; }
+  .device-scrub-track input::-webkit-slider-thumb { appearance: none; width: .85rem; height: .85rem; border: 2px solid var(--forest); background: currentColor; }
+  .device-scrub-track input::-moz-range-thumb { width: .65rem; height: .65rem; border: 2px solid var(--forest); border-radius: 0; background: currentColor; }
+
+  .device-grid-labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .device-grid-labels button {
+    min-height: 2.35rem;
+    padding: .2rem .35rem;
+    border: 1px solid var(--trace-rule);
+    margin: 0 -1px -1px 0;
+    color: var(--trace-muted);
+    background: transparent;
+    font: .61rem/1.2 var(--mono);
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color .18s, color .18s;
+  }
+  .device-grid-labels button > span { display: block; margin-bottom: .09rem; font-size: .57rem; }
+  .device-grid-labels button:hover { color: var(--surface); background: #39483e; }
+  .device-grid-labels [aria-current] { color: #171a17; background: var(--tone); }
+  .device-grid-labels [aria-current]:hover { color: #171a17; background: #ffcfad; }
+  .device-grid-labels button:focus-visible { z-index: 1; }
+  .device-controls { display: flex; align-items: center; gap: .8rem; margin-top: .25rem; }
+  .trace-control { min-height: 2.45rem; padding-inline: .35rem; border: 0; background: transparent; font: .7rem var(--mono); cursor: pointer; }
+  .trace-control span, .trace-control:hover { color: var(--tone); }
+  .trace-count { margin-left: auto; color: var(--trace-muted); font: .68rem var(--mono); white-space: nowrap; }
+
+  @media (scripting: enabled) {
+    .device-scrubber[hidden] { display: block !important; visibility: hidden; }
+    .device-grid-labels[hidden] { display: grid !important; visibility: hidden; }
+    .device-controls[hidden] { display: flex !important; visibility: hidden; }
+  }
+
+  @media (max-width: 420px) {
+    .device-topline, .device-screen { padding-inline: .65rem; }
+    .trace-control { min-height: 2.75rem; }
+  }
+</style>

@@ -1,5 +1,4 @@
 ---
-import AmbientNetwork from '../components/AmbientNetwork.astro';
 import PageBackground from '../components/PageBackground.astro';
 import ContactPanel from '../components/ContactPanel.astro';
 import SystemTrace from '../components/SystemTrace.astro';
@@ -11,7 +10,6 @@ import '../styles/palette.css';
 import '../styles/global.css';
 import '../styles/page-motion.css';
 import '../styles/work.css';
-import '../styles/polish.css';
 import '../styles/scroll.css';
 
 const projects = [
@@ -24,7 +22,6 @@ const projects = [
     stack: 'React / TypeScript / Vite / Netlify',
     href: 'https://github.com/TwistedVision518/project-aerodactyl',
     live: 'https://project-aerodactyl.netlify.app',
-    color: 'blue',
     featured: {
       problem: 'ROM releases need a clear handoff for the people flashing them.',
       contribution: 'Built an interactive release surface around per-ROM build information.',
@@ -40,7 +37,6 @@ const projects = [
     stack: 'AOSP / C++ / Java / Kotlin / Make',
     href: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl',
     live: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl-kernel',
-    color: 'ochre',
     featured: {
       problem: 'Device support crosses several source layers before it reaches a phone.',
       contribution: 'Maintained device, vendor, kernel, and framework work across the build path.',
@@ -56,7 +52,6 @@ const projects = [
     stack: 'React / Flask / Socket.IO / Scapy',
     href: 'https://github.com/TwistedVision518/L.I.E.S',
     live: 'https://github.com/TwistedVision518/L.I.E.S#readme',
-    color: 'red',
     featured: {
       problem: 'Network signals are difficult to understand when they are scattered across tools.',
       contribution: 'Joined packet inspection, threat indicators, mapping, and PCAP export.',
@@ -72,7 +67,6 @@ const projects = [
     stack: 'Next.js / React / TypeScript / Flask',
     href: 'https://github.com/TwistedVision518/Zenny',
     live: 'https://twistedzenny.netlify.app',
-    color: 'blue',
   },
   {
     category: 'linux',
@@ -83,7 +77,6 @@ const projects = [
     stack: 'Shell / Arch Linux / KDE',
     href: 'https://github.com/TwistedVision518/Odysee',
     live: 'https://github.com/TwistedVision518/Odysee#readme',
-    color: 'green',
   },
   {
     category: 'apps',
@@ -94,7 +87,6 @@ const projects = [
     stack: 'Python / REST / HMAC SHA256',
     href: 'https://github.com/TwistedVision518/TradingBot',
     live: 'https://github.com/TwistedVision518/TradingBot#readme',
-    color: 'ochre',
   },
 ];
 
@@ -136,13 +128,12 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
 
     <main id="top" tabindex="-1">
       <section class="hero section-shell" aria-labelledby="hero-title">
-        <AmbientNetwork />
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i> Pranav Praveen <span aria-hidden="true">/</span> Bengaluru → Pune</p>
-          <h1 id="hero-title"><span class="hero-title-line">Systems with</span> <em class="hero-title-line">personality<span>.</span></em></h1>
-          <p class="hero-deck">I build custom Android ROMs, Linux tools, and defensive security software. I like working close to the machine and making the result feel human.</p>
+          <h1 id="hero-title"><span class="hero-title-line">Building close</span> <em class="hero-title-line">to the metal.</em></h1>
+          <p class="hero-deck">I maintain custom Android ROMs and build Linux tools, defensive security software, and the interfaces that make them usable.</p>
           <div class="hero-actions">
-            <a class="button button-primary" data-magnetic href="#work">Explore my work <span aria-hidden="true">↘</span></a>
+            <a class="button button-primary" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
             <a class="text-link" href="/resume/">View résumé <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -150,13 +141,13 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
         <div class="hero-footer">
           <span>Current focus</span>
           <p>Nothing Phone (2a) + 2a Plus <span aria-hidden="true">/</span> AOSP</p>
-          <a class="hero-continue" data-magnetic href="#work" aria-label="Continue to selected work"><span aria-hidden="true">↓</span></a>
+          <a class="hero-continue" href="#work" aria-label="Continue to selected work"><span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
       <section class="work section-shell page-section" id="work" aria-labelledby="work-title">
         <div class="section-heading" data-reveal>
-          <div><p class="section-marker">Selected work</p><h2 id="work-title">Built to <em>run.</em></h2></div>
+          <div><p class="section-marker">Selected work</p><h2 id="work-title">From source <em>to system.</em></h2></div>
           <p>From device bring-up to release tools, here’s where the work meets the people using it.</p>
         </div>
         <div class="project-filters" data-filters hidden role="group" aria-label="Filter projects">
@@ -172,7 +163,7 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
             <ol>
               {projects.map((project) => (
                 <li>
-                  <a href={`#${project.id}`} data-project-link data-tone={project.color}>
+                  <a href={`#${project.id}`} data-project-link>
                     <i aria-hidden="true"></i>{project.title}<span aria-hidden="true">↗</span>
                   </a>
                 </li>
@@ -181,9 +172,9 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
           </nav>
           <div class="work-list" id="work-list">
             {projects.map((project) => (
-              <article class:list={['work-item', { 'work-item--lead': project.id === 'aerodactyl-release' }]} id={project.id} tabindex="-1" data-tone={project.color} data-category={project.category}>
+              <article class:list={['work-item', { 'work-item--lead': project.id === 'aerodactyl-release' }]} id={project.id} tabindex="-1" data-category={project.category}>
                 <div class="work-card-main">
-                  <div>
+                  <div class="work-card-copy">
                     <p class="work-type"><i aria-hidden="true"></i>{project.type}</p>
                     <h3>{project.title}</h3>
                     <p class="work-description">{project.description}</p>
@@ -198,7 +189,7 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
                       </details>
                     )}
                   </div>
-                  <ProjectSignal category={project.category} />
+                  <ProjectSignal category={project.category} projectId={project.id} />
                 </div>
                 <div class="work-card-footer">
                   <span class="work-stack">{project.stack}</span>
@@ -223,7 +214,6 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
       <a class="footer-return" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
     <script src="../scripts/portfolio.ts"></script>
-    <script src="../scripts/polish.ts"></script>
     <script src="../scripts/scroll.ts"></script>
   </body>
 </html>

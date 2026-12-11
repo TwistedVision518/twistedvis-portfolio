@@ -1,11 +1,11 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
-  top: [129, 232, 255],
-  work: [129, 232, 255],
-  about: [198, 182, 255],
-  skills: [147, 234, 197],
-  contact: [255, 199, 143],
+  top: [111, 80, 58],
+  work: [111, 80, 58],
+  about: [118, 62, 44],
+  skills: [59, 83, 60],
+  contact: [130, 65, 43],
 };
 
 const element = document.querySelector<HTMLCanvasElement>('[data-ambient-network]');

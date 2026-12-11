@@ -1,7 +1,7 @@
 body { --section-signal: var(--signal); }
 body[data-active-section="about"] { --section-signal: var(--accent); }
-body[data-active-section="skills"] { --section-signal: #93eac5; }
-body[data-active-section="contact"] { --section-signal: #ffc78f; }
+body[data-active-section="skills"] { --section-signal: #3e604c; }
+body[data-active-section="contact"] { --section-signal: #9a431b; }
 
 .page-motion-rail { display: none; }
 .site-header nav a[aria-current] { color: var(--section-signal); }
@@ -18,13 +18,13 @@ body[data-active-section="contact"] { --section-signal: #ffc78f; }
   margin-left: auto;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 50%;
+
   color: var(--signal);
   font-size: 1.15rem;
   transition: border-color 240ms, background 240ms;
 }
 .hero-continue > span { transition: transform 280ms var(--ease); }
-.hero-continue:is(:hover, :focus-visible) { border-color: var(--signal); background: #81e8ff18; }
+.hero-continue:is(:hover, :focus-visible) { border-color: var(--signal); background: color-mix(in srgb, var(--signal) 9%, transparent); }
 .hero-continue:is(:hover, :focus-visible) > span { transform: translateY(3px); }
 
 .footer-return {
@@ -39,7 +39,7 @@ body[data-active-section="contact"] { --section-signal: #ffc78f; }
   height: 2rem;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 50%;
+
   color: var(--section-signal);
   font-size: 1rem;
   transition: transform 260ms var(--ease), border-color 200ms;
@@ -89,8 +89,8 @@ body[data-active-section="contact"] { --section-signal: #ffc78f; }
     .page-motion-stops i {
       width: .42rem;
       height: .42rem;
-      border: 1px solid #8378a3;
-      border-radius: 50%;
+      border: 1px solid var(--muted);
+
       background: var(--ink);
       transition: transform 280ms var(--ease), background-color 200ms, border-color 200ms;
     }
