@@ -16,11 +16,11 @@ const projects = [
   },
   {
     title: 'Aerodactyl bring-up',
-    type: 'Custom ROM / device trees',
-    description: 'Device, vendor, kernel, and framework work for the Nothing Phone (2a) family (powerhint, charging, UDFPS, haptics, display), supporting 2,000+ users and mentoring new Android contributors.',
-    stack: 'AOSP · C++ · Java · Kotlin · Make',
-    source: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl',
-    live: 'https://github.com/LunarisPacman/android_device_nothing_Aerodactyl-kernel',
+    type: 'Custom ROM / AOSP & SystemUI',
+    description: 'Device, vendor, kernel, and framework engineering for the Nothing Phone (2a) family — ADPF/PM-QoS powerhint, 120Hz SurfaceFlinger pacing, MediaTek UDFPS, SystemUI (Compose), Launcher3, and Dialer VoIP/SIP — shipping 10+ official Lunaris-AOSP OTA releases for 2,000+ users.',
+    stack: 'AOSP · C++ · Java · Kotlin · Compose · Make · AIDL',
+    source: 'https://github.com/TwistedVision518/device_nothing_Aerodactyl_main',
+    live: 'https://github.com/LunarisPacman',
   },
   {
     title: 'L.I.E.S.',
@@ -58,16 +58,18 @@ const projects = [
 
 const skills = [
   'Android ROM & kernel dev',
-  'AOSP & device trees',
-  'Linux system admin',
-  'Arch Linux & Hyprland',
-  'Kernel debugging',
-  'Cybersecurity',
-  'C / C++ / Java',
-  'Kotlin / Python',
-  'TypeScript / React',
+  'AOSP, SystemUI & Compose',
+  'ADPF, PM-QoS & 120Hz tuning',
+  'Device trees & SEPolicy',
+  'C / C++ / Java / Kotlin',
+  'Python / TypeScript / JS',
+  'QML (Qt Quick) & Lua',
+  'Astro / React / Next.js',
+  'WebGL / GLSL & Playwright',
+  'Linux, Arch & Hyprland',
+  'Cybersecurity & Scapy',
+  'Bash / Shell & Make',
   'SQL databases',
-  'Bash / shell scripting',
   'Git, GitHub & Netlify',
 ];
 
@@ -79,6 +81,8 @@ const certifications = [
 ];
 
 const achievements = [
+  { title: 'Lunaris-AOSP OTA', detail: '10+ merged official Pacman / PacmanPro releases' },
+  { title: 'omacom/omarchy', detail: 'Upstream PR #11663 (QML / Shell startup controls)' },
   { title: 'Runner-Up', detail: 'Toyota Hackathon 2019' },
   { title: 'Finalist', detail: 'SMILE Awards (Government)' },
 ];
@@ -118,7 +122,7 @@ const languages = ['English', 'Hindi', 'Malayalam', 'Japanese'];
         <div class="section-label">Focus</div>
         <div>
           <h2 id="focus-title" data-resume-reveal>Close to the metal,<br /><span>clear to the person.</span></h2>
-          <p data-resume-reveal>Current work centers on custom ROM and kernel maintenance for the Nothing Phone (2a) and 2a Plus, managing a 2,000+ member global community and mentoring new open-source Android contributors across AOSP, Linux automation, cybersecurity, and release infrastructure.</p>
+          <p data-resume-reveal>Current work centers on AOSP, kernel, and SystemUI engineering for the Nothing Phone (2a) and 2a Plus, alongside Omarchy QML/Hyprland Linux desktop tooling, web/WebGL interfaces, cybersecurity, and mentoring a 2,000+ member open-source Android community.</p>
         </div>
       </section>
 
@@ -166,7 +170,7 @@ const languages = ['English', 'Hindi', 'Malayalam', 'Japanese'];
               </ul>
             </div>
             <div class="credentials-col">
-              <p class="credentials-heading">Achievements & Languages</p>
+              <p class="credentials-heading">Open Source, Honors & Languages</p>
               <ul class="credentials-list">
                 {achievements.map((item) => (
                   <li><strong>{item.title}</strong><span>{item.detail}</span></li>
