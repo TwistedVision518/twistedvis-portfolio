@@ -108,6 +108,24 @@ test('exposes complete SEO metadata and structured data graph', async ({ page })
   expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfilePage', 'ItemList']));
 });
 
+test('pings the section rail dots on tap and jumps when a rail dot is clicked', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const aboutStop = page.locator('[data-rail-stop="about"]');
+  const box = await aboutStop.boundingBox();
+  expect(box).not.toBeNull();
+
+  // Click near the rail dot and verify the tap wavefront pings it
+  await page.mouse.click(box!.x - 90, box!.y);
+  await expect(aboutStop).toHaveAttribute('data-ping', '');
+
+  // Click the contact rail dot and verify it navigates to #contact
+  const contactStop = page.locator('[data-rail-stop="contact"]');
+  await contactStop.click();
+  await expect(contactStop).toHaveAttribute('data-current', '');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
 

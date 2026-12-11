@@ -38,6 +38,13 @@ if ('IntersectionObserver' in window) {
 
   observeSections();
   window.addEventListener('resize', observeSections, { passive: true });
+
+  railStops.forEach((stop) => {
+    stop.addEventListener('click', () => {
+      const target = stop.dataset.railStop;
+      if (target) document.getElementById(target)?.scrollIntoView();
+    });
+  });
 }
 
 const copyEmail = document.querySelector<HTMLButtonElement>('[data-copy-email]');

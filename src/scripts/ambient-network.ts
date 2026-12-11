@@ -74,24 +74,37 @@ void main() {
   }
 
   float ringAlpha = 0.0;
+  float burstEnergy = 0.0;
   for (int i = 0; i < 4; i++) {
     vec4 b = u_bursts[i];
     if (b.w > 0.5) {
       vec2 d = p - b.xy;
       float dist = length(d);
-      float front = 28.0 + easeOut(b.z) * 640.0;
+      float front = 24.0 + easeOut(b.z) * 880.0;
       float band = abs(dist - front);
-      if (band < 88.0) {
-        float u = 1.0 - band / 88.0;
+      if (band < 110.0) {
+        float u = 1.0 - band / 110.0;
         float wave = u * u * (1.0 - b.z);
-        dyShift -= (d.y / (42.0 + abs(d.y))) * wave * 42.0;
-        focus = max(focus, wave * 0.95);
+        dyShift -= (d.y / (42.0 + abs(d.y))) * wave * 56.0;
+        focus = max(focus, wave);
+        burstEnergy = max(burstEnergy, wave);
       }
-      // Dashed expanding drafting ring
+      // Instant tap impact diamond + cardinal ticks at origin
+      if (b.z < 0.35) {
+        float tFlash = 1.0 - b.z / 0.35;
+        float diamond = abs(d.x) + abs(d.y);
+        float dRing = (1.0 - smoothstep(0.0, 1.8, abs(diamond - (10.0 + b.z * 90.0)))) * tFlash * 0.85;
+        float coreDot = (1.0 - smoothstep(0.0, 5.0 * tFlash + 1.5, dist)) * tFlash * 0.9;
+        ringAlpha = max(ringAlpha, max(dRing, coreDot));
+      }
+      // Primary dashed expanding drafting ring
       float ang = atan(d.y, d.x);
-      float dash = step(0.45, fract(ang * (front * 0.065)));
-      float rLine = (1.0 - smoothstep(0.0, 1.5, abs(dist - front))) * dash * pow(1.0 - b.z, 1.4) * 0.62;
-      ringAlpha = max(ringAlpha, rLine);
+      float dash = step(0.42, fract(ang * (front * 0.06)));
+      float rLine = (1.0 - smoothstep(0.0, 1.8, abs(dist - front))) * dash * pow(1.0 - b.z, 1.35) * 0.78;
+      // Trailing inner harmonic hairline ring
+      float innerFront = max(0.0, front - 26.0);
+      float innerLine = (1.0 - smoothstep(0.0, 1.15, abs(dist - innerFront))) * pow(1.0 - b.z, 1.6) * 0.38;
+      ringAlpha = max(ringAlpha, max(rLine, innerLine));
     }
   }
 
@@ -138,11 +151,12 @@ void main() {
     float tail = smoothstep(-0.075, 0.0, dxP) * (1.0 - smoothstep(0.0, 0.004, dxP));
     float tailLine = (1.0 - smoothstep(0.0, 1.6, distToLine)) * tail * 0.72;
 
-    // Ringed head bead
+    // Ringed head bead — flares and expands its halo when hit by a tap wavefront!
     vec2 hVec = vec2(dxP * u_res.x, distToLine);
     float hDist = length(hVec);
-    float bead = (1.0 - smoothstep(2.2, 3.4, hDist)) * 0.92;
-    float ring = (1.0 - smoothstep(0.0, 1.1, abs(hDist - 6.0))) * 0.55;
+    float flare = 1.0 + burstEnergy * 1.15;
+    float bead = (1.0 - smoothstep(2.2 * flare, 3.6 * flare, hDist)) * min(1.0, 0.92 + burstEnergy * 0.2);
+    float ring = (1.0 - smoothstep(0.0, 1.35, abs(hDist - (6.0 + burstEnergy * 7.5)))) * (0.58 + burstEnergy * 0.42);
     pulseAlpha = max(tailLine, max(bead, ring));
   }
 
@@ -325,10 +339,46 @@ if (canvas) {
       pointer.tx = e.clientX; pointer.ty = e.clientY; pointer.active = true;
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { pointer.active = false; });
+    const railDots = [...document.querySelectorAll<HTMLElement>('[data-rail-stop]')];
+    let touchRelease = 0;
+
+    function pingRailFrom(cx: number, cy: number) {
+      if (reduce.matches || !railDots.length) return;
+      for (const dot of railDots) {
+        const box = dot.getBoundingClientRect();
+        if (!box.width) continue;
+        const dx = (box.left + box.width * .5) - cx;
+        const dy = (box.top + box.height * .5) - cy;
+        const dist = Math.hypot(dx, dy);
+        // Invert front = 24 + (1 - (1 - age)^2.5) * 880 (duration 1200ms)
+        const norm = Math.max(0, Math.min(.98, (dist - 24) / 880));
+        const age = 1 - Math.pow(1 - norm, 0.4);
+        const delay = Math.max(0, Math.round(age * 1200));
+        window.setTimeout(() => {
+          dot.removeAttribute('data-ping');
+          void dot.offsetWidth;
+          dot.setAttribute('data-ping', '');
+          window.setTimeout(() => dot.removeAttribute('data-ping'), 660);
+        }, delay);
+      }
+    }
+
     addEventListener('pointerdown', (e) => {
       if (reduce.matches) return;
       bursts.push({ x: e.clientX, y: e.clientY, age: 0 });
       if (bursts.length > 4) bursts.shift();
+      pingRailFrom(e.clientX, e.clientY);
+
+      // Engage elastic magnetic lens briefly on touch taps too
+      if (e.pointerType !== 'mouse') {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.tx = e.clientX;
+        pointer.ty = e.clientY;
+        pointer.active = true;
+        window.clearTimeout(touchRelease);
+        touchRelease = window.setTimeout(() => { pointer.active = false; }, 520);
+      }
     }, { passive: true });
     addEventListener('twistedvis:wave-storm', () => {
       if (reduce.matches) return;

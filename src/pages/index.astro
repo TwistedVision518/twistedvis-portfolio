@@ -104,13 +104,13 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
     <PageBackground />
     <a class="skip-link" href="#top">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
-    <div class="page-motion-rail" aria-hidden="true">
-      <span class="page-motion-track"></span>
+    <div class="page-motion-rail" aria-label="Section progress">
+      <span class="page-motion-track" aria-hidden="true"></span>
       <div class="page-motion-stops">
-        <i data-rail-stop="work" data-rail-label="01 WORK"></i>
-        <i data-rail-stop="about" data-rail-label="02 ABOUT"></i>
-        <i data-rail-stop="skills" data-rail-label="03 STACK"></i>
-        <i data-rail-stop="contact" data-rail-label="04 CONTACT"></i>
+        <button type="button" data-rail-stop="work" data-rail-label="01 WORK" aria-label="Jump to Selected Work"></button>
+        <button type="button" data-rail-stop="about" data-rail-label="02 ABOUT" aria-label="Jump to About"></button>
+        <button type="button" data-rail-stop="skills" data-rail-label="03 STACK" aria-label="Jump to The Stack"></button>
+        <button type="button" data-rail-stop="contact" data-rail-label="04 CONTACT" aria-label="Jump to Contact"></button>
       </div>
     </div>
 
