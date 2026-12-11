@@ -3,14 +3,28 @@ import { expect, test, type Page } from '@playwright/test';
 const rootVar = (page: Page, name: string) =>
   page.evaluate((n) => Number(document.documentElement.style.getPropertyValue(n)) || 0, name);
 
-test('brings a project card into view without blur or scroll drift', async ({ page }) => {
+test('scrubs the project diagram forward and backward while the card layout stays still', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#tradingbot');
-  await expect(card).not.toHaveAttribute('data-entered', '');
+  const card = page.locator('#lies');
+  const rail = page.locator('.project-index ol');
+  const seek = (fraction: number, target = card.locator('[data-project-signal]')) => target.evaluate((element, offset) => {
+    const top = element.getBoundingClientRect().top + scrollY - innerHeight * offset;
+    scrollTo({ top, behavior: 'instant' });
+  }, fraction);
+  const entry = () => card.evaluate(element => Number(element.style.getPropertyValue('--diagram-entry')));
 
-  await card.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect(card).toHaveAttribute('data-entered', '');
-  await expect(card).toHaveCSS('animation-name', 'reveal-rise');
+  await seek(.83);
+  await expect.poll(entry).toBeGreaterThan(.15);
+  await expect.poll(entry).toBeLessThan(.35);
+  await seek(.6);
+  await expect.poll(entry).toBeGreaterThan(.65);
+  await seek(.83);
+  await expect.poll(entry).toBeLessThan(.35);
+
+  await seek(.23, card);
+  await expect(card).toHaveAttribute('data-current', '');
+  await expect(page.getByRole('link', { name: 'L.I.E.S.', exact: true })).toHaveAttribute('aria-current', 'location');
+  await expect.poll(() => rail.evaluate(element => Number(element.style.getPropertyValue('--work-rail-progress')))).toBeGreaterThan(.3);
   await expect(card).toHaveCSS('filter', 'none');
   await expect(card).toHaveCSS('translate', 'none');
 });

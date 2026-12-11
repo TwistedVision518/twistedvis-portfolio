@@ -2,10 +2,6 @@
   [data-entered]:not(:focus-within, :target) {
     animation: reveal-rise 440ms cubic-bezier(.22, 1, .36, 1) calc(min(var(--reveal-index, 0), 3) * 40ms) backwards;
   }
-  .work-item[data-entered]:not(:focus-within, :target) {
-    animation-delay: 0ms;
-    --reveal-distance: 16px;
-  }
   @keyframes reveal-rise {
     from { opacity: .72; translate: 0 var(--reveal-distance, 10px); }
     to { opacity: 1; translate: 0 0; }
@@ -15,7 +11,7 @@
   .section-heading > p {
     translate: 0 calc((var(--section-progress, .5) - .5) * -2.4rem);
   }
-  .profile-board, .contact-orbit, .work-item--lead .project-signal {
+  .profile-board, .contact-orbit {
     translate: 0 calc((var(--section-progress, .5) - .5) * -3.2rem);
   }
 

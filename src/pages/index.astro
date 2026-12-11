@@ -181,7 +181,7 @@ const filters = [['all', 'All work'], ['android', 'Android'], ['linux', 'Linux']
           </nav>
           <div class="work-list" id="work-list">
             {projects.map((project) => (
-              <article class:list={['work-item', { 'work-item--lead': project.id === 'aerodactyl-release' }]} id={project.id} tabindex="-1" data-reveal data-tone={project.color} data-category={project.category}>
+              <article class:list={['work-item', { 'work-item--lead': project.id === 'aerodactyl-release' }]} id={project.id} tabindex="-1" data-tone={project.color} data-category={project.category}>
                 <div class="work-card-main">
                   <div>
                     <p class="work-type"><i aria-hidden="true"></i>{project.type}</p>

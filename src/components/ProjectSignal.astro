@@ -8,13 +8,13 @@ const { category } = Astro.props;
 
 <div class="project-signal" data-project-signal data-shape={category} aria-hidden="true">
   <span class="signal-field"></span>
-  <div class="signal-assembly" data-signal-assembly>
+  <div class="signal-assembly">
     <span class="signal-route"></span>
     <span class="signal-node"></span>
     <span class="signal-node"></span>
     <span class="signal-node"></span>
   </div>
-  <span class="signal-scan" data-signal-scan></span>
+  <span class="signal-scan"></span>
 </div>
 
 <style>
@@ -162,13 +162,27 @@ const { category } = Astro.props;
   :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-field { opacity: 1; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .signal-field { transition: opacity 280ms var(--ease), transform 420ms var(--ease); }
-    .signal-node { transition: translate 360ms var(--ease); }
+    :global(.work-item:is(:focus-within, :target)) .project-signal { --diagram-entry: 1; }
 
-    :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-field { transform: rotate(-12deg) scale(1); }
-    :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-node:nth-of-type(2) { translate: -.2rem .26rem; }
-    :global(.work-item:is(:hover, :focus-within, [data-current])) .signal-node:nth-of-type(4) { translate: .2rem -.26rem; }
-    :global(.work-item:is(:hover, :focus-within, [data-current])) [data-shape="android"] .signal-node:nth-of-type(2) { translate: 0 clamp(.15rem, .6vw, .45rem); }
-    :global(.work-item:is(:hover, :focus-within, [data-current])) [data-shape="android"] .signal-node:nth-of-type(4) { translate: 0 clamp(-.45rem, -.6vw, -.15rem); }
+    .signal-field {
+      transform: rotate(calc(-43deg + 31deg * var(--diagram-entry, 1))) scale(calc(.8 + .2 * var(--diagram-entry, 1)));
+      transition: opacity 240ms var(--ease);
+    }
+    .signal-route { clip-path: inset(0 calc(100% * (1 - var(--diagram-entry, 1))) 0 0); }
+    .signal-node {
+      --locked: clamp(0, calc(var(--diagram-entry, 1) * 1.75 - var(--order, 0)), 1);
+      translate: calc((1 - var(--locked)) * var(--part-x, 0px)) calc((1 - var(--locked)) * var(--part-y, 16px));
+      opacity: calc(.28 + var(--locked) * .72);
+    }
+    .signal-node:nth-of-type(2) { --part-x: -24px; --part-y: 18px; }
+    .signal-node:nth-of-type(3) { --order: .32; }
+    .signal-node:nth-of-type(4) { --order: .65; --part-x: 24px; --part-y: -20px; }
+    [data-shape="android"] .signal-node { --part-x: 0px; }
+    [data-shape="android"] .signal-node:nth-of-type(2) { --part-y: 28px; }
+    [data-shape="android"] .signal-node:nth-of-type(4) { --part-y: -32px; }
+    .signal-scan {
+      opacity: clamp(0, calc(4 * min(var(--diagram-entry, 1), 1 - var(--diagram-entry, 1))), .6);
+      transform: translateX(calc(100% * (var(--diagram-entry, 1) - .5)));
+    }
   }
 </style>

@@ -85,3 +85,25 @@
     to { opacity: 1; transform: translateY(0); }
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .work-item[data-current]::before {
+    position: absolute;
+    inset: -1px .9rem auto;
+    height: 1px;
+    background: var(--tone);
+    transform: scaleX(var(--work-read, 0));
+    transform-origin: left;
+    pointer-events: none;
+    content: '';
+  }
+}
+
+@media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+  .project-index ol::after {
+    display: block;
+    inset-block: var(--work-rail-start, 1.35rem) var(--work-rail-end, 1.35rem);
+    background: var(--signal);
+    transform: scaleY(var(--work-rail-progress, 0));
+    transform-origin: top;
+  }
+}

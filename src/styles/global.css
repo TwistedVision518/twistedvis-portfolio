@@ -367,7 +367,8 @@ em { color: var(--accent); font-style: normal; }
   background: var(--line);
   pointer-events: none;
 }
-.project-index ol::after { display: none; background: var(--signal); transform-origin: top; }
+.project-index ol::after { display: none; }
+
 .project-index a {
   position: relative;
   z-index: 1;
@@ -539,18 +540,6 @@ em { color: var(--accent); font-style: normal; }
       animation-timeline: scroll(root);
     }
     @keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
-  @supports (animation-timeline: view()) {
-    @media (min-width: 681px) {
-      .work-browser { view-timeline-name: --project-route; }
-      .project-index ol::after {
-        display: block;
-        animation: route-fill linear both;
-        animation-timeline: --project-route;
-        animation-range: contain 0% contain 100%;
-      }
-      @keyframes route-fill { from { transform: scaleY(0); } }
-    }
   }
 }
 
