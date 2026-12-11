@@ -1,6 +1,6 @@
-/* Site-wide field-manual canvas: clearly visible magnetic drafting vector grid,
-   autonomous traveling telemetry wave, signal constellation, pointer reticle,
-   and dual-ring click wavefronts on warm paper. */
+/* Site-wide field-manual background: continuous interactive topographic /
+   oscilloscope contour lines that flow smoothly, bend around the cursor,
+   carry traveling telemetry pulses, and ripple on click. Matte ink on paper. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
@@ -27,229 +27,216 @@ if (element && nctx) {
 
   type Burst = { x: number; y: number; age: number };
   const bursts: Burst[] = [];
-  type P = { x: number; y: number; vx: number; vy: number; driftX: number; driftY: number; r: number; hollow: boolean };
-  let particles: P[] = [];
+
+  type Pulse = { line: number; u: number; speed: number; dir: number };
+  let pulses: Pulse[] = [];
 
   function scrollY0() { return window.scrollY || 0; }
+
+  function lineCount() { return w < 640 ? 9 : 13; }
 
   function resize() {
     w = innerWidth; h = innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
-    const count = Math.round(Math.min(58, Math.max(24, (w * h) / 24000)));
-    particles = Array.from({ length: count }, (_, i) => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: 0,
-      vy: 0,
-      driftX: (Math.random() - .5) * .36,
-      driftY: (Math.random() - .5) * .36,
-      r: i % 3 === 0 ? 3.4 : 1.9 + Math.random() * 1.1,
-      hollow: i % 3 === 0,
+    const total = lineCount();
+    pulses = Array.from({ length: Math.min(8, Math.ceil(total * .6)) }, (_, i) => ({
+      line: (i * 2) % total,
+      u: (i / 8) % 1,
+      speed: .045 + (i % 3) * .018,
+      dir: i % 2 === 0 ? 1 : -1,
     }));
     if (reduce.matches) frame(performance.now(), true);
   }
 
   const rgba = (c: number[], a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
-  const mix = (a: number[], b: number[], t: number): [number, number, number] => [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
 
-  function drawVectorField(now: number, staticFrame: boolean) {
-    const c = nctx!;
-    const step = w < 640 ? 52 : 64;
-    const cols = Math.ceil(w / step) + 1;
-    const rows = Math.ceil(h / step) + 1;
-    const offsetY = -(scrollY * .2) % step;
-    const phase = now * .00055;
-    const shear = Math.max(-.65, Math.min(.65, velocity * .022));
+  function sampleY(x: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number) {
+    const nx = x / Math.max(1, w);
+    const primary = Math.sin(nx * Math.PI * 2.4 + t * .75 + lineIdx * .58 + scrollShift) * 20;
+    const harmonic = Math.cos(nx * Math.PI * 5.1 - t * .52 + lineIdx * 1.15) * 8.5;
+    const ridge = Math.sin(nx * Math.PI * 1.2 + t * .28 - lineIdx * .32) * 14;
+    const shear = Math.max(-22, Math.min(22, vel * .45)) * Math.sin(nx * Math.PI + lineIdx * .4);
 
-    // Autonomous diagonal scan wave sweeping across the drafting table.
-    const diagSpan = w + h + 320;
-    const wavePos = staticFrame ? -999 : ((now * .14) % diagSpan) - 160;
+    let y = baseY + primary + harmonic + ridge + shear;
+    let focus = 0;
 
-    c.lineWidth = 1.25;
-    for (let row = -1; row < rows; row++) {
-      const y = row * step + offsetY;
-      for (let col = 0; col < cols; col++) {
-        const x = col * step + (row % 2 === 0 ? 0 : step * .5);
-        let angle = Math.sin(x * .0042 + phase) * .58 + Math.cos(y * .0046 - phase * .85) * .48 + shear;
-        let len = 8.5;
-        let emphasis = 0;
-
-        // Autonomous telemetry scan wave
-        if (!staticFrame) {
-          const distWave = Math.abs((x + y * .65) - wavePos);
-          if (distWave < 130) {
-            const wPull = (1 - distWave / 130);
-            angle += .75 * wPull;
-            len += wPull * 5.5;
-            emphasis = Math.max(emphasis, wPull * .55);
-          }
-        }
-
-        // Pointer magnetic compass alignment
-        if (pointer.active) {
-          const dx = pointer.x - x, dy = pointer.y - y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 245) {
-            const pull = 1 - dist / 245;
-            const targetAngle = Math.atan2(dy, dx);
-            const diff = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
-            angle += diff * pull * .94;
-            len += pull * 10.5;
-            emphasis = Math.max(emphasis, pull);
-          }
-        }
-
-        // Click wavefront deflection
-        for (const b of bursts) {
-          const bx = x - b.x, by = y - b.y;
-          const dist = Math.hypot(bx, by);
-          const front = 32 + b.age * 520;
-          const band = Math.abs(dist - front);
-          if (band < 56) {
-            const wave = (1 - band / 56) * (1 - b.age);
-            angle = Math.atan2(by, bx) + Math.PI * .5 * wave;
-            len += wave * 9;
-            emphasis = Math.max(emphasis, wave);
-          }
-        }
-
-        const colRgb = emphasis > .04 ? mix(ink, tint, Math.min(1, emphasis * 1.15)) : ink;
-        const alpha = .23 + emphasis * .52;
-        const cos = Math.cos(angle) * len;
-        const sin = Math.sin(angle) * len;
-
-        c.strokeStyle = rgba(colRgb, alpha);
-        c.beginPath();
-        c.moveTo(x - cos * .5, y - sin * .5);
-        c.lineTo(x + cos * .5, y + sin * .5);
-        c.stroke();
-
-        if (emphasis > .22) {
-          c.fillStyle = rgba(tint, .25 + emphasis * .55);
-          c.beginPath();
-          c.arc(x + cos * .5, y + sin * .5, 1.65, 0, 7);
-          c.fill();
-        }
+    // Magnetic cursor displacement: smoothly parts contour lines around pointer.
+    if (pointer.active) {
+      const dx = x - pointer.x;
+      const dy = y - pointer.y;
+      const dist = Math.hypot(dx, dy);
+      const radius = 270;
+      if (dist < radius) {
+        const pull = Math.cos((dist / radius) * Math.PI * .5);
+        const push = pull * pull;
+        y += Math.tanh(dy / 38) * push * 62;
+        focus = Math.max(focus, push);
       }
     }
-  }
 
-  function drawPointerReticle() {
-    if (!pointer.active) return;
-    const c = nctx!;
-    const { x, y } = pointer;
-    const r = 16;
-    const arm = 5;
-    c.strokeStyle = rgba(tint, .48);
-    c.lineWidth = 1.15;
-    c.beginPath();
-    // 4 drafting corner brackets around cursor
-    c.moveTo(x - r, y - r + arm); c.lineTo(x - r, y - r); c.lineTo(x - r + arm, y - r);
-    c.moveTo(x + r - arm, y - r); c.lineTo(x + r, y - r); c.lineTo(x + r, y - r + arm);
-    c.moveTo(x + r, y + r - arm); c.lineTo(x + r, y + r); c.lineTo(x + r - arm, y + r);
-    c.moveTo(x - r + arm, y + r); c.lineTo(x - r, y + r); c.lineTo(x - r, y + r - arm);
-    c.stroke();
-  }
-
-  function drawBursts() {
-    const c = nctx!;
+    // Radial click wavefront physically ripples through every contour line.
     for (const b of bursts) {
-      const r = 32 + b.age * 520;
-      const alpha = Math.max(0, (1 - b.age) * .68);
-      c.strokeStyle = rgba(tint, alpha);
-      c.lineWidth = 1.35;
-      c.setLineDash([5, 6]);
-      c.beginPath();
-      c.arc(b.x, b.y, r, 0, 7);
-      c.stroke();
-      c.setLineDash([]);
-
-      // Trailing inner hairline ring
-      if (r > 28) {
-        c.strokeStyle = rgba(ink, alpha * .42);
-        c.lineWidth = 1;
-        c.beginPath();
-        c.arc(b.x, b.y, r - 18, 0, 7);
-        c.stroke();
+      const dx = x - b.x;
+      const dy = y - b.y;
+      const dist = Math.hypot(dx, dy);
+      const front = 28 + b.age * 620;
+      const band = Math.abs(dist - front);
+      if (band < 75) {
+        const wave = Math.cos((band / 75) * Math.PI * .5) * (1 - b.age);
+        y += Math.tanh(dy / 34) * wave * 34;
+        focus = Math.max(focus, wave * .95);
       }
-
-      // Four cardinal registration ticks
-      const tick = 9 * (1 - b.age * .35);
-      c.strokeStyle = rgba(tint, alpha);
-      c.lineWidth = 1.3;
-      c.beginPath();
-      c.moveTo(b.x - r - tick, b.y); c.lineTo(b.x - r + tick, b.y);
-      c.moveTo(b.x + r - tick, b.y); c.lineTo(b.x + r + tick, b.y);
-      c.moveTo(b.x, b.y - r - tick); c.lineTo(b.x, b.y - r + tick);
-      c.moveTo(b.x, b.y + r - tick); c.lineTo(b.x, b.y + r + tick);
-      c.stroke();
     }
+
+    return { y, focus };
   }
 
-  function network(dt: number, now: number, staticFrame: boolean) {
+  function draw(dt: number, now: number, staticFrame: boolean) {
     const c = nctx!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
 
-    drawVectorField(now, staticFrame);
-    drawBursts();
-    drawPointerReticle();
+    const t = staticFrame ? 0 : now * .001;
+    const scrollShift = scrollY * .0016;
+    const total = lineCount();
+    const stepX = w < 640 ? 22 : 26;
+    const cols = Math.ceil(w / stepX) + 1;
+    const padY = h * .07;
+    const spanY = h - padY * 2;
 
-    const link = 158;
-    const push = Math.min(2.8, Math.abs(velocity) * .024);
-    for (const p of particles) {
-      if (!staticFrame) {
-        const dx = p.x - pointer.x, dy = p.y - pointer.y;
-        const d2 = dx * dx + dy * dy;
-        if (pointer.active && d2 < 200 * 200) {
-          const d = Math.sqrt(d2) || 1, f = (1 - d / 200) * .58;
-          p.vx += (dx / d) * f * .15; p.vy += (dy / d) * f * .15;
+    // Subtle vertical drafting meridian lines (architectural reference grid)
+    const meridians = w < 640 ? 4 : 7;
+    c.lineWidth = 1;
+    c.strokeStyle = rgba(ink, .065);
+    c.beginPath();
+    for (let m = 1; m < meridians; m++) {
+      const mx = Math.round((w / meridians) * m) + .5;
+      c.moveTo(mx, 0);
+      c.lineTo(mx, h);
+    }
+    c.stroke();
+
+    // Draw continuous flowing topographic contour lines
+    for (let i = 0; i < total; i++) {
+      const baseY = padY + (spanY / Math.max(1, total - 1)) * i;
+      const isAccentLine = i % 3 === 1;
+      const pts: { x: number; y: number; focus: number }[] = [];
+
+      for (let col = 0; col <= cols; col++) {
+        const x = col * stepX;
+        const { y, focus } = sampleY(x, baseY, i, t, scrollShift, velocity);
+        pts.push({ x, y, focus });
+      }
+
+      // Base continuous contour curve
+      c.beginPath();
+      c.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length - 1; k++) {
+        const midX = (pts[k].x + pts[k + 1].x) * .5;
+        const midY = (pts[k].y + pts[k + 1].y) * .5;
+        c.quadraticCurveTo(pts[k].x, pts[k].y, midX, midY);
+      }
+      const lastPt = pts[pts.length - 1];
+      c.lineTo(lastPt.x, lastPt.y);
+
+      c.lineWidth = isAccentLine ? 1.45 : 1.15;
+      c.strokeStyle = isAccentLine ? rgba(tint, .34) : rgba(ink, .2);
+      c.stroke();
+
+      // Highlighted active arc where cursor or click wavefront bends the contour
+      let drawingHot = false;
+      c.lineWidth = 2.05;
+      c.strokeStyle = rgba(tint, .72);
+      c.beginPath();
+      for (let k = 0; k < pts.length; k++) {
+        const pt = pts[k];
+        if (pt.focus > .14) {
+          if (!drawingHot) { c.moveTo(pt.x, pt.y); drawingHot = true; }
+          else { c.lineTo(pt.x, pt.y); }
+        } else {
+          drawingHot = false;
         }
-        for (const b of bursts) {
-          const bx = p.x - b.x, by = p.y - b.y, bd = Math.hypot(bx, by) || 1;
-          const front = 32 + b.age * 520;
-          if (Math.abs(bd - front) < 46) { p.vx += (bx / bd) * .48; p.vy += (by / bd) * .48; }
+      }
+      c.stroke();
+
+      // Survey tick marks along displaced segments
+      c.lineWidth = 1.15;
+      c.strokeStyle = rgba(tint, .55);
+      c.beginPath();
+      for (let k = 1; k < pts.length - 1; k += 2) {
+        const pt = pts[k];
+        if (pt.focus > .32) {
+          const tick = 3.5 + pt.focus * 5;
+          c.moveTo(pt.x, pt.y - tick);
+          c.lineTo(pt.x, pt.y + tick);
         }
-        p.vy -= Math.sign(velocity) * push * .026;
-        p.vx *= .982; p.vy *= .982;
-        p.x += (p.vx + p.driftX) * dt * .06;
-        p.y += (p.vy + p.driftY) * dt * .06;
-        if (p.x < -12) p.x = w + 12; else if (p.x > w + 12) p.x = -12;
-        if (p.y < -12) p.y = h + 12; else if (p.y > h + 12) p.y = -12;
+      }
+      c.stroke();
+    }
+
+    // Traveling telemetry signal pulses riding along the contour lines
+    if (!staticFrame) {
+      for (const p of pulses) {
+        p.u += p.speed * p.dir * (dt / 1000);
+        if (p.u > 1.04) p.u = -.04;
+        if (p.u < -.04) p.u = 1.04;
+
+        const baseY = padY + (spanY / Math.max(1, total - 1)) * p.line;
+        const px = p.u * w;
+        const head = sampleY(px, baseY, p.line, t, scrollShift, velocity);
+
+        // Tapered ink tail following the contour curve
+        c.beginPath();
+        c.moveTo(px, head.y);
+        for (let s = 1; s <= 6; s++) {
+          const tx = px - p.dir * s * 14;
+          const tp = sampleY(tx, baseY, p.line, t, scrollShift, velocity);
+          c.lineTo(tx, tp.y);
+        }
+        c.lineWidth = 2.2;
+        c.strokeStyle = rgba(tint, .65);
+        c.stroke();
+
+        // Crisp square/circle signal node
+        c.fillStyle = rgba(tint, .9);
+        c.beginPath();
+        c.arc(px, head.y, 2.8, 0, 7);
+        c.fill();
+
+        c.strokeStyle = rgba(ink, .55);
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.arc(px, head.y, 6, 0, 7);
+        c.stroke();
       }
     }
 
-    c.lineWidth = 1.2;
-    for (let i = 0; i < particles.length; i++) {
-      const a = particles[i];
-      for (let j = i + 1; j < particles.length; j++) {
-        const b = particles[j];
-        const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-        if (d2 < link * link) {
-          c.strokeStyle = rgba(ink, (1 - Math.sqrt(d2) / link) * .33);
-          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-        }
-      }
-      if (pointer.active) {
-        const dx = a.x - pointer.x, dy = a.y - pointer.y, d2 = dx * dx + dy * dy;
-        if (d2 < 225 * 225) {
-          c.strokeStyle = rgba(tint, (1 - Math.sqrt(d2) / 225) * .6);
-          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(pointer.x, pointer.y); c.stroke();
-        }
-      }
-      if (a.hollow) {
-        c.strokeStyle = rgba(tint, .76);
-        c.lineWidth = 1.4;
-        c.beginPath(); c.arc(a.x, a.y, a.r, 0, 7); c.stroke();
-        c.lineWidth = 1.2;
-      } else {
-        c.fillStyle = rgba(ink, .62);
-        c.beginPath(); c.arc(a.x, a.y, a.r, 0, 7); c.fill();
-      }
+    // Click drafting rings
+    for (const b of bursts) {
+      const r = 28 + b.age * 620;
+      const alpha = Math.max(0, (1 - b.age) * .65);
+      c.strokeStyle = rgba(tint, alpha);
+      c.lineWidth = 1.4;
+      c.setLineDash([6, 6]);
+      c.beginPath();
+      c.arc(b.x, b.y, r, 0, 7);
+      c.stroke();
+      c.setLineDash([]);
+    }
+
+    // Pointer drafting crosshair reticle
+    if (pointer.active && !staticFrame) {
+      const { x, y } = pointer;
+      const r = 14;
+      const arm = 5;
+      c.strokeStyle = rgba(tint, .62);
+      c.lineWidth = 1.25;
+      c.beginPath();
+      c.moveTo(x - r, y - r + arm); c.lineTo(x - r, y - r); c.lineTo(x - r + arm, y - r);
+      c.moveTo(x + r - arm, y - r); c.lineTo(x + r, y - r); c.lineTo(x + r, y - r + arm);
+      c.moveTo(x + r, y + r - arm); c.lineTo(x + r, y + r); c.lineTo(x + r - arm, y + r);
+      c.moveTo(x - r + arm, y + r); c.lineTo(x - r, y + r); c.lineTo(x - r, y + r - arm);
+      c.stroke();
     }
   }
 
@@ -263,11 +250,12 @@ if (element && nctx) {
     const target = tones[section] || tones.top;
     for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * .05;
 
-    pointer.x += (pointer.tx - pointer.x) * .26; pointer.y += (pointer.ty - pointer.y) * .26;
-    for (const b of bursts) b.age += dt / 1050;
+    pointer.x += (pointer.tx - pointer.x) * .22;
+    pointer.y += (pointer.ty - pointer.y) * .22;
+    for (const b of bursts) b.age += dt / 1100;
     while (bursts.length && bursts[0].age >= 1) bursts.shift();
 
-    network(dt, now, once);
+    draw(dt, now, once);
     if (!once && !reduce.matches && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
@@ -293,7 +281,7 @@ if (element && nctx) {
   addEventListener('pointerdown', (e) => {
     if (reduce.matches) return;
     bursts.push({ x: e.clientX, y: e.clientY, age: 0 });
-    if (bursts.length > 5) bursts.shift();
+    if (bursts.length > 4) bursts.shift();
   }, { passive: true });
 
   resize();
