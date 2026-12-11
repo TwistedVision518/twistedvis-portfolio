@@ -1,7 +1,6 @@
 /* Site-wide field-manual background: pure-GPU WebGL topographic contour shader
-   running natively at 60–240Hz with zero CPU rasterization, zero per-frame
-   allocations, analytical anti-aliasing, elastic cursor parting, warm elevation
-   bands (for light-mode frosted glass), traveling telemetry pulses, and click ripples. */
+   with physics-driven contour dots that physically recoil, surge, reverse,
+   stretch their tails, and flare when hit by tap/click wavefronts or cursor. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
@@ -38,6 +37,7 @@ uniform vec3 u_tint;
 uniform vec3 u_ink;
 uniform float u_lines;
 uniform vec4 u_bursts[4]; // xy = px pos, z = age (0..1), w = active (0/1)
+uniform vec4 u_dots[8];   // x = u (0..1), y = lineIdx, z = energy (0..1.5), w = signed speed
 
 float easeOut(float x) {
   float inv = 1.0 - clamp(x, 0.0, 1.0);
@@ -47,7 +47,6 @@ float easeOut(float x) {
 void main() {
   vec2 p = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
   float nx = p.x / max(1.0, u_res.x);
-  float ny = p.y / max(1.0, u_res.y);
 
   // Subtle architectural vertical meridians
   float meridians = u_res.x < 640.0 ? 4.0 : 7.0;
@@ -74,7 +73,6 @@ void main() {
   }
 
   float ringAlpha = 0.0;
-  float burstEnergy = 0.0;
   for (int i = 0; i < 4; i++) {
     vec4 b = u_bursts[i];
     if (b.w > 0.5) {
@@ -87,9 +85,8 @@ void main() {
         float wave = u * u * (1.0 - b.z);
         dyShift -= (d.y / (42.0 + abs(d.y))) * wave * 56.0;
         focus = max(focus, wave);
-        burstEnergy = max(burstEnergy, wave);
       }
-      // Instant tap impact diamond + cardinal ticks at origin
+      // Instant tap impact diamond + core flash at origin
       if (b.z < 0.35) {
         float tFlash = 1.0 - b.z / 0.35;
         float diamond = abs(d.x) + abs(d.y);
@@ -119,7 +116,7 @@ void main() {
   float field = ((py - (wave1 + wave2 + wave3 + shear)) / max(1.0, u_res.y)) * u_lines;
   float fw = max(fwidth(field), 0.001);
 
-  // Warm elevation bands between every 3rd contour pair (clearly visible through light frosted glass)
+  // Warm elevation bands between every 3rd contour pair
   float bandPhase = mod(floor(field), 3.0);
   float bandMask = smoothstep(0.0, fw * 1.5, fract(field)) * (1.0 - smoothstep(1.0 - fw * 1.5, 1.0, fract(field)));
   float elevAlpha = (bandPhase > 0.5 && bandPhase < 1.5) ? 0.085 * bandMask : 0.0;
@@ -137,27 +134,35 @@ void main() {
   float tickX = abs(fract(p.x / 34.0) - 0.5) * 34.0;
   float tickMask = step(0.28, focus) * (1.0 - smoothstep(0.0, 1.1, tickX)) * (1.0 - smoothstep(0.0, 4.5 + focus * 5.0, distToLine));
 
-  // Traveling telemetry pulses gliding along accent contour lines
+  // Physics-driven contour dots: recoil, surge, stretch tails, and emit shock halos on tap!
   float pulseAlpha = 0.0;
-  if (isAccent > 0.5) {
-    float dir = mod(lineId, 2.0) < 0.5 ? 1.0 : -1.0;
-    float speed = 0.055 + mod(lineId * 0.17, 0.035);
-    float headU = fract(u_time * speed * dir + lineId * 0.31);
-    float dxP = (nx - headU) * dir;
-    if (dxP > 0.5) dxP -= 1.0;
-    if (dxP < -0.5) dxP += 1.0;
+  for (int i = 0; i < 8; i++) {
+    vec4 dotInfo = u_dots[i];
+    if (abs(lineId - dotInfo.y) < 0.45) {
+      float dir = dotInfo.w >= 0.0 ? 1.0 : -1.0;
+      float energy = dotInfo.z;
+      float dxP = (nx - dotInfo.x) * dir;
+      if (dxP > 0.5) dxP -= 1.0;
+      if (dxP < -0.5) dxP += 1.0;
 
-    // Tapered tail behind head
-    float tail = smoothstep(-0.075, 0.0, dxP) * (1.0 - smoothstep(0.0, 0.004, dxP));
-    float tailLine = (1.0 - smoothstep(0.0, 1.6, distToLine)) * tail * 0.72;
+      // Tail stretches dynamically with dot velocity/energy
+      float tailLen = 0.065 + min(0.16, abs(dotInfo.w) * 0.35 + energy * 0.08);
+      float tail = smoothstep(-tailLen, 0.0, dxP) * (1.0 - smoothstep(0.0, 0.004, dxP));
+      float tailLine = (1.0 - smoothstep(0.0, 1.8 + energy * 0.8, distToLine)) * tail * (0.7 + energy * 0.28);
 
-    // Ringed head bead — flares and expands its halo when hit by a tap wavefront!
-    vec2 hVec = vec2(dxP * u_res.x, distToLine);
-    float hDist = length(hVec);
-    float flare = 1.0 + burstEnergy * 1.15;
-    float bead = (1.0 - smoothstep(2.2 * flare, 3.6 * flare, hDist)) * min(1.0, 0.92 + burstEnergy * 0.2);
-    float ring = (1.0 - smoothstep(0.0, 1.35, abs(hDist - (6.0 + burstEnergy * 7.5)))) * (0.58 + burstEnergy * 0.42);
-    pulseAlpha = max(tailLine, max(bead, ring));
+      // Core bead + primary ring + expanding shock-halo when energized by a tap
+      vec2 hVec = vec2(dxP * u_res.x, distToLine);
+      float hDist = length(hVec);
+      float beadR = 3.0 + energy * 2.8;
+      float bead = (1.0 - smoothstep(beadR - 0.8, beadR + 0.7, hDist)) * 0.96;
+      float ringR = 6.4 + energy * 5.5;
+      float ring = (1.0 - smoothstep(0.0, 1.35, abs(hDist - ringR))) * (0.62 + energy * 0.35);
+      // Secondary shock halo when energy > 0.05
+      float haloR = 11.0 + (1.0 - clamp(energy, 0.0, 1.0)) * 26.0;
+      float halo = step(0.05, energy) * (1.0 - smoothstep(0.0, 1.4, abs(hDist - haloR))) * energy * 0.75;
+
+      pulseAlpha = max(pulseAlpha, max(max(tailLine, bead), max(ring, halo)));
+    }
   }
 
   // Pointer drafting reticle (4 corner brackets)
@@ -169,7 +174,6 @@ void main() {
     reticleAlpha = (1.0 - smoothstep(0.0, 1.2, box)) * corner * 0.62 * u_ptr_s;
   }
 
-  // Premultiplied alpha compositing of layers (elevation -> base line -> hot/ticks -> pulses -> bursts/reticle)
   vec3 cElev = u_tint;
   outCol = mix(outCol, cElev, elevAlpha);
   outA = max(outA, elevAlpha);
@@ -231,8 +235,9 @@ if (canvas) {
     const uInk = gl.getUniformLocation(prog, 'u_ink');
     const uLines = gl.getUniformLocation(prog, 'u_lines');
     const uBursts = gl.getUniformLocation(prog, 'u_bursts');
+    const uDots = gl.getUniformLocation(prog, 'u_dots');
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, lineCount = 11;
     const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false, strength: 0 };
     const tint = [...tones.top] as [number, number, number];
     const ink = [...paperInk] as [number, number, number];
@@ -244,9 +249,30 @@ if (canvas) {
     let last = performance.now();
     let raf = 0;
 
-    type Burst = { x: number; y: number; age: number };
+    type Burst = { x: number; y: number; age: number; hitDots: number };
     const bursts: Burst[] = [];
     const burstData = new Float32Array(16);
+
+    // 8 physics-driven contour dots riding along the topographic lines
+    type Dot = { u: number; line: number; baseSpeed: number; speed: number; energy: number };
+    const dots: Dot[] = [];
+    const dotData = new Float32Array(32);
+
+    function initDots() {
+      dots.length = 0;
+      const lines = [1, 4, 7, 10, 2, 5, 8, 3];
+      for (let i = 0; i < 8; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const base = (0.042 + (i % 3) * 0.014) * dir;
+        dots.push({
+          u: (i * 0.137 + 0.08) % 1,
+          line: lines[i] % lineCount,
+          baseSpeed: base,
+          speed: base,
+          energy: 0,
+        });
+      }
+    }
 
     new MutationObserver(() => {
       isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
@@ -257,19 +283,23 @@ if (canvas) {
     }).observe(document.body, { attributes: true, attributeFilter: ['data-active-section'] });
 
     const damp = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+    const easeOut = (x: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 2.5);
 
     function resize() {
       w = innerWidth;
       h = innerHeight;
       dpr = Math.min(devicePixelRatio || 1, 1.25);
+      lineCount = w < 640 ? 8 : 11;
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
       gl!.viewport(0, 0, canvas!.width, canvas!.height);
+      initDots();
       if (reduce.matches) frame(performance.now(), true);
     }
 
     function frame(now: number, once = false) {
       const dt = Math.min(48, Math.max(1, now - last));
+      const dtSec = dt * .001;
       last = now;
 
       const sy = window.scrollY || 0;
@@ -304,6 +334,61 @@ if (canvas) {
         burstData[i * 4 + 3] = 1;
       }
 
+      // Update physics for all 8 background contour dots
+      const speedDecay = damp(dt, 420);
+      const energyDecay = damp(dt, 380);
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        const dotX = d.u * w;
+        const dotY = (d.line / lineCount) * h;
+
+        if (!once) {
+          // React to expanding tap/click wavefronts: recoil/surge + flare when wavefront hits the dot!
+          for (let bi = 0; bi < bursts.length; bi++) {
+            const b = bursts[bi];
+            const bit = 1 << i;
+            if ((b.hitDots & bit) !== 0) continue;
+            const front = 24 + easeOut(b.age) * 880;
+            const dx = dotX - b.x;
+            const dy = dotY - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= front + 28) {
+              b.hitDots |= bit;
+              const pushDir = Math.abs(dx) < 24 ? -Math.sign(d.speed || 1) : Math.sign(dx);
+              const strength = Math.max(0.35, 1 - dist / 880);
+              // Direct tap near dot reverses & launches it; wavefront hit kicks it strongly along its line
+              d.speed = pushDir * (0.28 + strength * 0.42);
+              d.baseSpeed = Math.abs(d.baseSpeed) * pushDir;
+              d.energy = Math.min(1.4, Math.max(d.energy, 0.75 + strength * 0.65));
+            }
+          }
+
+          // Subtle cursor magnetic herding when hovering near a dot
+          if (pointer.strength > 0.08) {
+            const dx = dotX - pointer.x;
+            const dy = dotY - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 150) {
+              const pull = (1 - dist / 150) * pointer.strength;
+              d.speed += (dx >= 0 ? 1 : -1) * pull * 0.9 * dtSec;
+              d.energy = Math.max(d.energy, pull * 0.65);
+            }
+          }
+
+          d.speed += (d.baseSpeed - d.speed) * speedDecay;
+          d.energy += (0 - d.energy) * energyDecay;
+          if (d.energy < 0.005) d.energy = 0;
+
+          d.u = (d.u + d.speed * dtSec) % 1;
+          if (d.u < 0) d.u += 1;
+        }
+
+        dotData[i * 4] = d.u;
+        dotData[i * 4 + 1] = d.line;
+        dotData[i * 4 + 2] = d.energy;
+        dotData[i * 4 + 3] = d.speed;
+      }
+
       gl!.uniform2f(uRes, canvas!.width, canvas!.height);
       gl!.uniform1f(uTime, once ? 0 : now * .001);
       gl!.uniform1f(uScroll, scrollSmooth * .0015);
@@ -312,8 +397,9 @@ if (canvas) {
       gl!.uniform1f(uPtrS, pointer.strength);
       gl!.uniform3f(uTint, tint[0], tint[1], tint[2]);
       gl!.uniform3f(uInk, ink[0], ink[1], ink[2]);
-      gl!.uniform1f(uLines, w < 640 ? 8 : 11);
+      gl!.uniform1f(uLines, lineCount);
       gl!.uniform4fv(uBursts, burstData);
+      gl!.uniform4fv(uDots, dotData);
 
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
 
@@ -325,6 +411,29 @@ if (canvas) {
       if (reduce.matches) { frame(performance.now(), true); return; }
       last = performance.now();
       raf = requestAnimationFrame(frame);
+    }
+
+    const railDots = [...document.querySelectorAll<HTMLElement>('[data-rail-stop]')];
+    let touchRelease = 0;
+
+    function pingRailFrom(cx: number, cy: number) {
+      if (reduce.matches || !railDots.length) return;
+      for (const dot of railDots) {
+        const box = dot.getBoundingClientRect();
+        if (!box.width) continue;
+        const dx = (box.left + box.width * .5) - cx;
+        const dy = (box.top + box.height * .5) - cy;
+        const dist = Math.hypot(dx, dy);
+        const norm = Math.max(0, Math.min(.98, (dist - 24) / 880));
+        const age = 1 - Math.pow(1 - norm, 0.4);
+        const delay = Math.max(0, Math.round(age * 1200));
+        window.setTimeout(() => {
+          dot.removeAttribute('data-ping');
+          void dot.offsetWidth;
+          dot.setAttribute('data-ping', '');
+          window.setTimeout(() => dot.removeAttribute('data-ping'), 660);
+        }, delay);
+      }
     }
 
     addEventListener('resize', resize, { passive: true });
@@ -339,37 +448,12 @@ if (canvas) {
       pointer.tx = e.clientX; pointer.ty = e.clientY; pointer.active = true;
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { pointer.active = false; });
-    const railDots = [...document.querySelectorAll<HTMLElement>('[data-rail-stop]')];
-    let touchRelease = 0;
-
-    function pingRailFrom(cx: number, cy: number) {
-      if (reduce.matches || !railDots.length) return;
-      for (const dot of railDots) {
-        const box = dot.getBoundingClientRect();
-        if (!box.width) continue;
-        const dx = (box.left + box.width * .5) - cx;
-        const dy = (box.top + box.height * .5) - cy;
-        const dist = Math.hypot(dx, dy);
-        // Invert front = 24 + (1 - (1 - age)^2.5) * 880 (duration 1200ms)
-        const norm = Math.max(0, Math.min(.98, (dist - 24) / 880));
-        const age = 1 - Math.pow(1 - norm, 0.4);
-        const delay = Math.max(0, Math.round(age * 1200));
-        window.setTimeout(() => {
-          dot.removeAttribute('data-ping');
-          void dot.offsetWidth;
-          dot.setAttribute('data-ping', '');
-          window.setTimeout(() => dot.removeAttribute('data-ping'), 660);
-        }, delay);
-      }
-    }
-
     addEventListener('pointerdown', (e) => {
       if (reduce.matches) return;
-      bursts.push({ x: e.clientX, y: e.clientY, age: 0 });
+      bursts.push({ x: e.clientX, y: e.clientY, age: 0, hitDots: 0 });
       if (bursts.length > 4) bursts.shift();
       pingRailFrom(e.clientX, e.clientY);
 
-      // Engage elastic magnetic lens briefly on touch taps too
       if (e.pointerType !== 'mouse') {
         pointer.x = e.clientX;
         pointer.y = e.clientY;
@@ -390,7 +474,7 @@ if (canvas) {
       ];
       spots.forEach(([bx, by], idx) => {
         window.setTimeout(() => {
-          bursts.push({ x: bx, y: by, age: 0 });
+          bursts.push({ x: bx, y: by, age: 0, hitDots: 0 });
           if (bursts.length > 4) bursts.shift();
         }, idx * 140);
       });
