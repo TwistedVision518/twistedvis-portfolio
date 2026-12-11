@@ -226,8 +226,9 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .skip-link:focus { transform: none; }
   .resume-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); font: .68rem ui-monospace, Consolas, monospace; text-transform: uppercase; }
   .back-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); }
-  .resume-header button { min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--ink); background: var(--accent); cursor: pointer; font-size: .65rem; text-transform: uppercase; }
-  .resume-header button:hover { background: var(--accent-hover); }
+  .resume-header button { min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--ink); background: var(--accent); cursor: pointer; font-size: .65rem; text-transform: uppercase; transition: background-color .22s, transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .22s; }
+  .resume-header button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 22, 18, .16); }
+  .resume-header button:active { transform: translateY(1px) scale(.97); }
   .resume-intro { padding: clamp(2rem, 6vw, 4.6rem) 0 clamp(2.2rem, 5vw, 4.2rem); }
   .eyebrow, .section-label, .project-type, .project-stack, .contact-line, .project-links, .resume-footer { font-family: ui-monospace, Consolas, monospace; }
   .eyebrow, .section-label { color: var(--signal); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -238,7 +239,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .summary { max-width: 40rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
   .contact-line { display: flex; flex-wrap: wrap; gap: .8rem 1.3rem; margin-top: 1.65rem; color: var(--muted); font-size: .72rem; }
   .contact-line a { color: var(--paper); border-bottom: 1px solid var(--line); }
-  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--glass-bg); backdrop-filter: blur(18px) saturate(1.35); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
+  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--glass-bg); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
   .resume-nav a { display: grid; place-items: center; min-height: 2.85rem; padding: .65rem .35rem; position: relative; color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-nav a + a { border-inline-start: 1px solid var(--line); }
   .resume-nav a:is(:hover, [aria-current]) { color: var(--paper); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -262,7 +263,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
   .education-entry strong { color: var(--paper); font: 500 .72rem ui-monospace, Consolas, monospace; }
   .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .skills span { padding: .7rem .8rem; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--paper); background: var(--glass-bg); backdrop-filter: blur(16px) saturate(1.3); font: .7rem ui-monospace, Consolas, monospace; }
+  .skills span { padding: .7rem .8rem; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--paper); background: var(--glass-bg); backdrop-filter: var(--glass-blur); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
   .resume-footer-actions { display: inline-flex; align-items: center; gap: 1rem; }
   .resume-shell-btn { min-height: 2rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); color: var(--paper); font: .65rem ui-monospace, Consolas, monospace; cursor: pointer; }

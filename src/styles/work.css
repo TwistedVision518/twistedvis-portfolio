@@ -27,8 +27,12 @@
   align-items: center;
   gap: .2rem .4rem;
   margin: clamp(1.4rem, 3vw, 2.65rem) 0 0;
-  padding-block: .4rem;
-  border-block: 1px solid var(--line);
+  padding: .45rem .75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 .project-filters-label {
@@ -79,7 +83,7 @@
   border-top: 2px solid var(--paper);
   border-radius: var(--radius-md);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
 }
 
@@ -175,6 +179,12 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  padding: clamp(1rem, 2.4vw, 1.85rem);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 .work-pin-bar {
@@ -201,8 +211,15 @@
   border-block-start: 2px solid var(--paper);
   border-radius: var(--radius-lg);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
+}
+.work-item--lead .work-pin {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .work-card-main {

@@ -53,7 +53,7 @@ em { color: var(--accent); font-style: normal; }
   z-index: 5;
   border-bottom: 1px solid var(--glass-border);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: var(--glass-blur);
   box-shadow: 0 4px 20px rgba(15, 20, 16, .05);
   border-top: 3px solid var(--forest);
 }
@@ -111,7 +111,7 @@ em { color: var(--accent); font-style: normal; }
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
 }
 .eyebrow, .section-marker {
@@ -177,7 +177,7 @@ em { color: var(--accent); font-style: normal; }
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   font: .72rem/1.5 var(--mono);
 }

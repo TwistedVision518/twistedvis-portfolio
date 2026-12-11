@@ -287,7 +287,7 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
     border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--glass-dark);
-    backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     color: var(--surface);
   }
@@ -426,6 +426,7 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
 
   .device-grid-labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .device-grid-labels button {
+    position: relative;
     min-height: 2.35rem;
     padding: .2rem .35rem;
     border: 1px solid var(--trace-rule);
@@ -436,15 +437,31 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
-    transition: background-color .18s, color .18s;
+    transition: background-color .18s, color .18s, transform .18s cubic-bezier(.16, 1, .3, 1);
+  }
+  .device-grid-labels button::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2.5px;
+    background: var(--tone);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform .2s cubic-bezier(.16, 1, .3, 1);
+    content: '';
   }
   .device-grid-labels button > span { display: block; margin-bottom: .09rem; font-size: .57rem; }
   .device-grid-labels button:hover { color: var(--surface); background: #39483e; }
+  .device-grid-labels button:hover::before { transform: scaleY(1); }
+  .device-grid-labels button:active { transform: scale(.97); }
   .device-grid-labels [aria-current] { color: #171a17; background: var(--tone); }
   .device-grid-labels [aria-current]:hover { color: #171a17; background: #ffcfad; }
   .device-grid-labels button:focus-visible { z-index: 1; }
   .device-controls { display: flex; align-items: center; gap: .8rem; margin-top: .25rem; }
-  .trace-control { min-height: 2.45rem; padding-inline: .35rem; border: 0; background: transparent; font: .7rem var(--mono); cursor: pointer; }
+  .trace-control { min-height: 2.45rem; padding-inline: .35rem; border: 0; background: transparent; font: .7rem var(--mono); cursor: pointer; transition: color .18s, transform .18s cubic-bezier(.16, 1, .3, 1); }
+  .trace-control:hover { transform: translateY(-1px); }
+  .trace-control:active { transform: scale(.95); }
+  .trace-control span { display: inline-block; transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
+  .trace-control[data-trace-replay]:hover span { transform: rotate(360deg); }
   .trace-control span, .trace-control:hover { color: var(--tone); }
   .trace-count { margin-left: auto; color: var(--trace-muted); font: .68rem var(--mono); white-space: nowrap; }
 

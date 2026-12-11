@@ -443,7 +443,7 @@ const initialTool = initialGroup.tools[0];
     border-block-start: 2px solid var(--paper);
     border-radius: var(--radius-md);
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
   }
 
@@ -481,6 +481,8 @@ const initialTool = initialGroup.tools[0];
   }
 
   .profile-links a {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -489,13 +491,27 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     color: var(--paper);
-    background: var(--surface);
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
     font: .73rem/1.25 var(--mono);
-    transition: border-color .2s, background-color .2s;
+    transition: border-color .2s, background-color .2s, transform .22s cubic-bezier(.16, 1, .3, 1);
+  }
+  .profile-links a::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--signal);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform .24s cubic-bezier(.16, 1, .3, 1);
+    content: '';
   }
 
-  .profile-links a span { color: var(--signal); }
-  .profile-links a:is(:hover, :focus-visible) { border-color: var(--signal); background: var(--ink); }
+  .profile-links a span { color: var(--signal); transition: transform .22s cubic-bezier(.16, 1, .3, 1); }
+  .profile-links a:is(:hover, :focus-visible) { border-color: var(--signal); background: var(--ink); transform: translateY(-1.5px); }
+  .profile-links a:is(:hover, :focus-visible)::before { transform: scaleY(1); }
+  .profile-links a:is(:hover, :focus-visible) span { transform: translate(2.5px, -2.5px); }
+  .profile-links a:active { transform: scale(.97); }
 
   .profile-education {
     display: grid;
@@ -539,7 +555,7 @@ const initialTool = initialGroup.tools[0];
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
     background: var(--glass-dark);
-    backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     color: var(--surface);
   }
@@ -650,7 +666,7 @@ const initialTool = initialGroup.tools[0];
     border-block-start: 2px solid var(--module-tone);
     border-radius: var(--radius-md);
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     transition: border-color .25s, background-color .25s;
   }
@@ -723,6 +739,7 @@ const initialTool = initialGroup.tools[0];
   }
 
   .tool-chip {
+    position: relative;
     min-height: 2.5rem;
     padding: .42rem .72rem;
     border: 1px solid var(--line);
@@ -732,16 +749,31 @@ const initialTool = initialGroup.tools[0];
     font: .75rem/1.25 var(--mono);
     cursor: pointer;
     overflow-wrap: anywhere;
-    transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--ease);
+    transition: background-color .18s, color .18s, border-color .18s, transform .2s cubic-bezier(.16, 1, .3, 1);
+  }
+  .tool-chip::after {
+    position: absolute;
+    top: .25rem;
+    right: .25rem;
+    width: .26rem;
+    height: .26rem;
+    border-radius: 50%;
+    background: var(--module-tone);
+    opacity: 0;
+    transform: scale(0);
+    transition: transform .22s cubic-bezier(.16, 1, .3, 1), opacity .18s;
+    content: '';
   }
 
-  .tool-chip:hover { border-color: var(--module-tone); color: var(--module-tone); }
+  .tool-chip:hover { border-color: var(--module-tone); color: var(--module-tone); transform: translateY(-1.5px); }
+  .tool-chip:hover::after { opacity: 1; transform: scale(1); }
   .tool-chip[aria-pressed="true"] {
     border-color: var(--paper);
     background: var(--paper);
     color: var(--ink);
   }
-  .tool-chip:active { transform: scale(.97); }
+  .tool-chip[aria-pressed="true"]::after { opacity: 1; transform: scale(1); background: var(--ink); }
+  .tool-chip:active { transform: scale(.96); }
 
   .module-refs {
     margin: .15rem 0 0;
