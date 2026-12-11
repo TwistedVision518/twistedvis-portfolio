@@ -75,11 +75,12 @@
   align-self: start;
   min-width: 0;
   padding: 1rem .75rem .75rem;
-  border-top: 1px solid var(--paper);
+  border: 1px solid var(--glass-border);
+  border-top: 2px solid var(--paper);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: var(--glass-shadow);
 }
 
 .project-index p {
@@ -196,11 +197,12 @@
 
 .work-item--lead {
   padding: clamp(1.1rem, 2.6vw, 2.4rem);
-  border-block-start-color: var(--paper);
+  border: 1px solid var(--glass-border);
+  border-block-start: 2px solid var(--paper);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: var(--glass-shadow);
 }
 
 .work-card-main {

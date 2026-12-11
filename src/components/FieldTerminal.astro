@@ -1,15 +1,30 @@
 <div class="field-shell" data-field-shell hidden role="dialog" aria-modal="true" aria-labelledby="shell-title">
   <div class="field-shell-backdrop" data-shell-close></div>
-  <div class="field-shell-window">
+  <div class="field-shell-window" data-shell-window>
     <div class="field-shell-bar">
+      <span class="shell-dot" aria-hidden="true"></span>
       <span id="shell-title">TWISTEDVIS / FIELD SHELL</span>
-      <span class="field-shell-hint">ESC to close · type <code>help</code></span>
+      <button type="button" class="shell-theme-pill" data-shell-theme title="Toggle Paper / Blueprint theme">PAPER</button>
+      <span class="field-shell-hint">TAB complete · ESC close</span>
       <button type="button" class="field-shell-close" data-shell-close aria-label="Close field shell">×</button>
     </div>
+
     <div class="field-shell-log" data-shell-log aria-live="polite">
-      <p class="shell-muted">TwistedVis Field Manual Shell v2.6 — connected to Aerodactyl telemetry.</p>
-      <p class="shell-muted">Type <strong>help</strong> for commands (try <strong>neofetch</strong>, <strong>wave</strong>, or <strong>blueprint</strong>).</p>
+      <p class="shell-muted">TwistedVis Field Manual Shell v2.8 — connected to Aerodactyl telemetry.</p>
+      <p class="shell-muted">Tap a quick command below or type <strong>help</strong> (try <strong>neofetch</strong>, <strong>boot</strong>, <strong>wave</strong>, or <strong>blueprint</strong>).</p>
     </div>
+
+    <div class="field-shell-chips" data-shell-chips role="toolbar" aria-label="Quick commands">
+      <button type="button" data-quick-cmd="neofetch">neofetch</button>
+      <button type="button" data-quick-cmd="boot">boot</button>
+      <button type="button" data-quick-cmd="ping">ping</button>
+      <button type="button" data-quick-cmd="wave">wave</button>
+      <button type="button" data-quick-cmd="blueprint">blueprint</button>
+      <button type="button" data-quick-cmd="sound">sound</button>
+      <button type="button" data-quick-cmd="stats">stats</button>
+      <button type="button" data-quick-cmd="clear">clear</button>
+    </div>
+
     <form class="field-shell-form" data-shell-form>
       <label class="sr-only" for="shell-input">Terminal command</label>
       <span class="shell-prompt" aria-hidden="true">twistedvis@aerodactyl:~$</span>
@@ -32,96 +47,156 @@
   .field-shell-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(16, 22, 18, .42);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(10, 18, 16, .48);
+    backdrop-filter: blur(12px);
   }
 
   .field-shell-window {
+    --shell-accent: #ff956b;
+    --shell-cmd: #93eac5;
+    --shell-bg: rgba(20, 30, 24, .78);
+    --shell-bar: rgba(12, 20, 16, .74);
+    --shell-border: rgba(255, 149, 107, .55);
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: min(100%, 40rem);
-    max-height: min(76vh, 32rem);
-    border: 1px solid #ff936b88;
+    width: min(100%, 42rem);
+    max-height: min(80vh, 35rem);
+    border: 1px solid var(--shell-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    background: rgba(23, 32, 26, .9);
-    backdrop-filter: blur(18px) saturate(1.2);
-    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    background: var(--shell-bg);
+    backdrop-filter: blur(24px) saturate(1.35);
     color: #f2eee2;
-    font: .8rem/1.5 var(--mono);
-    box-shadow: 0 24px 64px rgba(10, 14, 11, .36);
+    font: .8rem/1.55 var(--mono);
+    box-shadow: 0 28px 72px rgba(6, 12, 10, .48), inset 0 1px 0 rgba(255, 255, 255, .14);
+  }
+
+  :global(:root[data-theme="blueprint"]) .field-shell-window {
+    --shell-accent: #5ce1ff;
+    --shell-cmd: #9beeff;
+    --shell-bg: rgba(9, 24, 38, .78);
+    --shell-bar: rgba(6, 16, 26, .78);
+    --shell-border: rgba(92, 225, 255, .55);
+    color: #edf7ff;
   }
 
   .field-shell-bar {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: .6rem;
     padding: .65rem .9rem;
-    border-bottom: 1px solid #737d6f55;
-    background: rgba(16, 23, 18, .72);
-    font-size: .68rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    background: var(--shell-bar);
+    font-size: .67rem;
     letter-spacing: .09em;
     text-transform: uppercase;
   }
 
-  .field-shell-bar > span:first-child { color: #ff956b; font-weight: 600; }
+  .shell-dot {
+    width: .48rem;
+    height: .48rem;
+    border-radius: 50%;
+    background: var(--shell-accent);
+    flex: none;
+  }
+
+  #shell-title { color: var(--shell-accent); font-weight: 600; }
+
+  .shell-theme-pill {
+    padding: .18rem .48rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--shell-accent);
+    font: .62rem/1.2 var(--mono);
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: background-color 180ms, color 180ms;
+  }
+  .shell-theme-pill:hover { background: var(--shell-accent); color: #0a141c; }
+
   .field-shell-hint { margin-left: auto; color: #b7beb0; text-transform: none; letter-spacing: .03em; }
-  .field-shell-hint code { color: #f2eee2; }
 
   .field-shell-close {
     display: grid;
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
-    border: 1px solid #737d6f66;
+    border: 1px solid rgba(255, 255, 255, .2);
     border-radius: var(--radius-sm);
     background: transparent;
-    color: #f2eee2;
+    color: inherit;
     font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
   }
-  .field-shell-close:hover { border-color: #ff956b; color: #ff956b; }
+  .field-shell-close:hover { border-color: var(--shell-accent); color: var(--shell-accent); }
 
   .field-shell-log {
     flex: 1 1 auto;
     overflow-y: auto;
-    padding: .9rem 1rem;
+    padding: .95rem 1.05rem;
     display: flex;
     flex-direction: column;
-    gap: .4rem;
+    gap: .42rem;
+    background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
   }
 
   .field-shell-log :global(p),
   .field-shell-log :global(pre) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .field-shell-log :global(.shell-muted) { color: #b7beb0; }
-  .field-shell-log :global(.shell-accent) { color: #ff956b; }
-  .field-shell-log :global(.shell-cmd) { color: #93eac5; }
+  .field-shell-log :global(.shell-muted) { color: #b7c4cc; }
+  .field-shell-log :global(.shell-accent) { color: var(--shell-accent); }
+  .field-shell-log :global(.shell-cmd) { color: var(--shell-cmd); }
+
+  .field-shell-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .38rem;
+    padding: .55rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(8, 14, 14, .32);
+  }
+
+  .field-shell-chips button {
+    min-height: 1.95rem;
+    padding: .2rem .55rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .05);
+    color: inherit;
+    font: .68rem/1.2 var(--mono);
+    cursor: pointer;
+    transition: border-color 160ms, background-color 160ms, color 160ms;
+  }
+  .field-shell-chips button:hover {
+    border-color: var(--shell-accent);
+    background: rgba(255, 255, 255, .1);
+    color: var(--shell-accent);
+  }
 
   .field-shell-form {
     display: flex;
     align-items: center;
     gap: .55rem;
-    padding: .65rem 1rem;
-    border-top: 1px solid #737d6f55;
-    background: rgba(16, 23, 18, .65);
+    padding: .7rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    background: var(--shell-bar);
   }
 
-  .shell-prompt { color: #ff956b; flex: none; font-size: .76rem; }
+  .shell-prompt { color: var(--shell-accent); flex: none; font-size: .76rem; }
   .field-shell-form input {
     flex: 1 1 auto;
     min-width: 0;
     border: 0;
     background: transparent;
-    color: #f2eee2;
+    color: inherit;
     font: inherit;
     outline: none;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
     .field-shell-hint { display: none; }
     .shell-prompt { font-size: .68rem; }
   }
@@ -130,13 +205,18 @@
 </style>
 
 <script>
+  import { animate } from 'motion/mini';
+
   const shell = document.querySelector<HTMLElement>('[data-field-shell]');
+  const win = shell?.querySelector<HTMLElement>('[data-shell-window]');
   const log = shell?.querySelector<HTMLElement>('[data-shell-log]');
   const form = shell?.querySelector<HTMLFormElement>('[data-shell-form]');
   const input = shell?.querySelector<HTMLInputElement>('[data-shell-input]');
+  const themePill = shell?.querySelector<HTMLButtonElement>('[data-shell-theme]');
   const openTrigger = document.querySelector<HTMLButtonElement>('[data-open-shell]');
   const clockEl = document.querySelector<HTMLElement>('[data-ist-clock]');
   const brand = document.querySelector<HTMLElement>('.brand');
+  const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
 
   // DevTools console easter egg
   console.log(
@@ -168,6 +248,27 @@
     let soundOn = false;
     let audioCtx: AudioContext | null = null;
 
+    const commands = ['help', 'whoami', 'neofetch', 'boot', 'ping', 'ls', 'open', 'wave', 'blueprint', 'sound', 'stats', 'time', 'clear', 'exit'];
+    const projectMap: Record<string, string> = {
+      aerodactyl: '#aerodactyl-release',
+      'bring-up': '#aerodactyl-bring-up',
+      lies: '#lies',
+      zenny: '#zenny',
+      odysee: '#odysee',
+      tradingbot: '#tradingbot',
+      work: '#work',
+      about: '#about',
+      stack: '#skills',
+      contact: '#contact',
+    };
+
+    function syncThemePill() {
+      if (!themePill) return;
+      const bp = document.documentElement.getAttribute('data-theme') === 'blueprint';
+      themePill.textContent = bp ? 'BLUEPRINT' : 'PAPER';
+    }
+    syncThemePill();
+
     function chirp(freq = 620, dur = .035) {
       if (!soundOn) return;
       try {
@@ -185,19 +286,6 @@
       } catch {}
     }
 
-    const projectMap: Record<string, string> = {
-      aerodactyl: '#aerodactyl-release',
-      'bring-up': '#aerodactyl-bring-up',
-      lies: '#lies',
-      zenny: '#zenny',
-      odysee: '#odysee',
-      tradingbot: '#tradingbot',
-      work: '#work',
-      about: '#about',
-      stack: '#skills',
-      contact: '#contact',
-    };
-
     function print(text: string, cls = '', pre = false) {
       const node = document.createElement(pre ? 'pre' : 'p');
       if (cls) node.className = cls;
@@ -206,9 +294,23 @@
       log!.scrollTop = log!.scrollHeight;
     }
 
+    function streamLines(lines: [string, string][], interval = 85) {
+      lines.forEach(([line, cls], idx) => {
+        window.setTimeout(() => {
+          print(line, cls);
+          chirp(520 + idx * 45, .025);
+        }, motionOk.matches ? idx * interval : 0);
+      });
+    }
+
     function openShell(banner?: string) {
       lastFocus = document.activeElement as HTMLElement | null;
+      syncThemePill();
       shell!.hidden = false;
+      if (win && motionOk.matches) {
+        win.getAnimations().forEach((a) => a.cancel());
+        animate(win, { opacity: [0, 1], transform: ['translateY(12px) scale(.97)', 'translateY(0) scale(1)'] }, { duration: .26, ease: [.16, 1, .3, 1] });
+      }
       if (banner) print(banner, 'shell-accent');
       input!.focus();
     }
@@ -216,6 +318,20 @@
     function closeShell() {
       shell!.hidden = true;
       lastFocus?.focus();
+    }
+
+    function toggleBlueprint() {
+      const active = document.documentElement.getAttribute('data-theme') === 'blueprint';
+      if (active) {
+        document.documentElement.removeAttribute('data-theme');
+        try { localStorage.removeItem('twistedvis-theme'); } catch {}
+        print('Restored warm field-manual paper theme (saved across pages).');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'blueprint');
+        try { localStorage.setItem('twistedvis-theme', 'blueprint'); } catch {}
+        print('Switched to Blueprint Oscilloscope mode (persisted across reloads and /resume/).', 'shell-accent');
+      }
+      syncThemePill();
     }
 
     function run(raw: string) {
@@ -229,7 +345,7 @@
       const arg = rest.join(' ');
 
       if (cmd === 'help') {
-        print('Commands: help, whoami, neofetch, boot, ls, open <target>, wave, blueprint, sound, stats, time, clear, exit', 'shell-muted');
+        print('Commands: help, whoami, neofetch, boot, ping, ls, open <target>, wave, blueprint, sound, stats, time, clear, exit', 'shell-muted');
       } else if (cmd === 'whoami') {
         print('Pranav Praveen (TwistedVis) — BCA Cyber Security @ Symbiosis SICSR, Pune. Custom Android ROMs, Linux tools, and defensive security.');
       } else if (cmd === 'neofetch') {
@@ -243,25 +359,27 @@
           '         TypeScript · Shell   Focus: Close to the metal.',
         ].join('\n'), 'shell-accent', true);
       } else if (cmd === 'boot') {
-        print([
-          '[    0.000000] Booting Linux on physical CPU 0x0000000000 [Nothing Aerodactyl]',
-          '[    0.184210] powerhint: tuning surfaceflinger blur & display transitions... ok',
-          '[    0.412904] udfps: calibrating optical sensor + haptic feedback... ok',
-          '[    0.688120] lies-net: packet capture + PCAP export module loaded',
-          '[    0.941002] twistedvis: field manual shell ready.',
-        ].join('\n'), 'shell-muted', true);
+        streamLines([
+          ['[    0.000000] Booting Linux on physical CPU 0x0000000000 [Nothing Aerodactyl]', 'shell-muted'],
+          ['[    0.184210] powerhint: tuning surfaceflinger blur & display transitions... ok', 'shell-muted'],
+          ['[    0.412904] udfps: calibrating optical sensor + haptic feedback... ok', 'shell-muted'],
+          ['[    0.688120] lies-net: packet capture + PCAP export module loaded', 'shell-muted'],
+          ['[    0.941002] twistedvis: field manual telemetry online.', 'shell-accent'],
+        ]);
+      } else if (cmd === 'ping') {
+        streamLines([
+          ['PING aerodactyl.local (10.2.24.1): 56 data bytes', 'shell-muted'],
+          ['64 bytes from 10.2.24.1: icmp_seq=1 ttl=64 time=0.42 ms', ''],
+          ['64 bytes from 10.2.24.1: icmp_seq=2 ttl=64 time=0.38 ms', ''],
+          ['64 bytes from 10.2.24.1: icmp_seq=3 ttl=64 time=0.41 ms', ''],
+          ['--- aerodactyl.local ping statistics: 3 transmitted, 3 received, 0% packet loss ---', 'shell-accent'],
+        ], 110);
       } else if (cmd === 'ls' || cmd === 'projects') {
         print('aerodactyl/   bring-up/   lies/   zenny/   odysee/   tradingbot/   home   resume');
         print('Tip: run "open lies", "open resume", or "open home" to navigate.', 'shell-muted');
       } else if (cmd === 'open') {
-        if (arg === 'resume') {
-          window.location.href = '/resume/';
-          return;
-        }
-        if (arg === 'home') {
-          window.location.href = '/';
-          return;
-        }
+        if (arg === 'resume') { window.location.href = '/resume/'; return; }
+        if (arg === 'home') { window.location.href = '/'; return; }
         const target = projectMap[arg];
         if (target) {
           closeShell();
@@ -276,16 +394,7 @@
         chirp(780, .06);
         print('Dispatched topographic wave storm across the field.', 'shell-accent');
       } else if (cmd === 'blueprint' || cmd === 'theme') {
-        const active = document.documentElement.getAttribute('data-theme') === 'blueprint';
-        if (active) {
-          document.documentElement.removeAttribute('data-theme');
-          try { localStorage.removeItem('twistedvis-theme'); } catch {}
-          print('Restored warm field-manual paper theme (saved across pages).');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'blueprint');
-          try { localStorage.setItem('twistedvis-theme', 'blueprint'); } catch {}
-          print('Switched to Blueprint Oscilloscope mode (persisted across reloads and /resume/).', 'shell-accent');
-        }
+        toggleBlueprint();
       } else if (cmd === 'sound') {
         soundOn = !soundOn;
         if (soundOn) chirp(680, .05);
@@ -315,8 +424,33 @@
       input.value = '';
     });
 
+    shell.querySelectorAll<HTMLButtonElement>('[data-quick-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        run(btn.dataset.quickCmd || '');
+        input.focus();
+      });
+    });
+
+    themePill?.addEventListener('click', () => {
+      toggleBlueprint();
+      input.focus();
+    });
+
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowUp' && history.length) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = input.value.trim().toLowerCase();
+        if (!val) return;
+        if (val.startsWith('open ')) {
+          const partial = val.slice(5);
+          const targets = [...Object.keys(projectMap), 'resume', 'home'];
+          const match = targets.find((t) => t.startsWith(partial));
+          if (match) input.value = `open ${match}`;
+        } else {
+          const match = commands.find((c) => c.startsWith(val));
+          if (match) input.value = match;
+        }
+      } else if (e.key === 'ArrowUp' && history.length) {
         e.preventDefault();
         historyIndex = Math.min(history.length - 1, historyIndex + 1);
         input.value = history[historyIndex];
@@ -334,8 +468,6 @@
       openTrigger.addEventListener('click', () => openShell());
     }
 
-    // Secret trigger 1: ~ or ` key
-    // Secret trigger 2: Konami code (↑↑↓↓←→←→BA)
     const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
     let konamiPos = 0;
 
@@ -366,7 +498,6 @@
       }
     });
 
-    // Secret trigger 3: Click brand logo 5x within 2.5s
     if (brand) {
       let taps = 0;
       let timer = 0;

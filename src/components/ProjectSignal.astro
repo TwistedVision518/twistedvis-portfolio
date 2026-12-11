@@ -55,6 +55,14 @@ const diagram = diagrams[projectId];
     --part-face: var(--forest);
     --stage-ink: var(--surface);
   }
+  :global(:root[data-theme="blueprint"]) .project-signal[data-plate="aerodactyl-release"] {
+    border-color: #2f6082;
+    color: #5ce1ff;
+    background: #081521;
+    --plate-rule: rgba(92, 225, 255, .18);
+    --part-face: #081521;
+    --stage-ink: #edf7ff;
+  }
 
   .signal-header {
     position: absolute;

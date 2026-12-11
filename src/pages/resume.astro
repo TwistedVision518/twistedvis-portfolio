@@ -220,7 +220,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   :global(body) { margin: 0; color: var(--paper); background: var(--ink); font-family: Geist, system-ui, sans-serif; }
   :global(a) { color: inherit; text-decoration: none; }
   :global(button) { color: inherit; font: inherit; }
-  .resume-page { width: min(100% - 3rem, 1120px); margin: 0 auto; --resume-ease: cubic-bezier(.2, .75, .25, 1); }
+  .resume-page { position: relative; z-index: 1; width: min(100% - 3rem, 1120px); margin: 0 auto; --resume-ease: cubic-bezier(.2, .75, .25, 1); }
   :global(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
   .skip-link { position: fixed; z-index: 4; inset-block-start: .65rem; inset-inline-start: .65rem; padding: .65rem .9rem; color: var(--ink); background: var(--signal); transform: translateY(-150%); }
   .skip-link:focus { transform: none; }
@@ -238,7 +238,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .summary { max-width: 40rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; }
   .contact-line { display: flex; flex-wrap: wrap; gap: .8rem 1.3rem; margin-top: 1.65rem; color: var(--muted); font-size: .72rem; }
   .contact-line a { color: var(--paper); border-bottom: 1px solid var(--line); }
-  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+  .resume-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; z-index: 2; top: 0; background: var(--glass-bg); backdrop-filter: blur(18px) saturate(1.35); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
   .resume-nav a { display: grid; place-items: center; min-height: 2.85rem; padding: .65rem .35rem; position: relative; color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-nav a + a { border-inline-start: 1px solid var(--line); }
   .resume-nav a:is(:hover, [aria-current]) { color: var(--paper); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -262,7 +262,7 @@ const skills = ['Android platform', 'AOSP & custom ROMs', 'Device trees', 'Kerne
   .education-entry { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
   .education-entry strong { color: var(--paper); font: 500 .72rem ui-monospace, Consolas, monospace; }
   .skills { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .skills span { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--paper); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: .7rem ui-monospace, Consolas, monospace; }
+  .skills span { padding: .7rem .8rem; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--paper); background: var(--glass-bg); backdrop-filter: blur(16px) saturate(1.3); font: .7rem ui-monospace, Consolas, monospace; }
   .resume-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0 2rem; color: var(--muted); font-size: .65rem; text-transform: uppercase; }
   .resume-footer-actions { display: inline-flex; align-items: center; gap: 1rem; }
   .resume-shell-btn { min-height: 2rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); color: var(--paper); font: .65rem ui-monospace, Consolas, monospace; cursor: pointer; }

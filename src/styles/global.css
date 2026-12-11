@@ -13,7 +13,7 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--header-height) + 1.25rem); }
 body { margin: 0; }
-main { overflow: clip; }
+main, .site-footer { position: relative; z-index: 1; }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; font: inherit; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -51,10 +51,10 @@ em { color: var(--accent); font-style: normal; }
   position: sticky;
   top: 0;
   z-index: 5;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 80%, transparent);
-  backdrop-filter: blur(12px) saturate(1.12);
-  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 4px 20px rgba(15, 20, 16, .05);
   border-top: 3px solid var(--forest);
 }
 
@@ -108,11 +108,11 @@ em { color: var(--accent); font-style: normal; }
 .hero-copy, .hero-visual { min-width: 0; }
 .hero-copy {
   padding: clamp(1.15rem, 2.4vw, 1.85rem);
-  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: blur(12px) saturate(1.1);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: var(--glass-shadow);
 }
 .eyebrow, .section-marker {
   color: var(--accent);
@@ -160,6 +160,8 @@ em { color: var(--accent); font-style: normal; }
 .button { padding: .65rem 1rem; border: 1px solid transparent; border-radius: var(--radius-sm); transition: background 180ms, transform 220ms var(--ease); }
 .button-primary { color: var(--surface); background: var(--forest); }
 .button-primary:hover { background: var(--accent-hover); }
+:root[data-theme="blueprint"] .button-primary { color: var(--ink); background: var(--accent); font-weight: 650; }
+:root[data-theme="blueprint"] .button-primary:hover { background: var(--accent-hover); }
 .button:active { transform: translateY(2px); }
 .button span, .text-link span { display: inline-block; transition: transform 200ms var(--ease); }
 .button:hover span, .text-link:hover span { transform: translate(2px, -2px); }
@@ -172,11 +174,11 @@ em { color: var(--accent); font-style: normal; }
   align-items: center;
   gap: .4rem 1rem;
   padding: .75rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: var(--glass-shadow);
   font: .72rem/1.5 var(--mono);
 }
 .hero-footer > span { color: var(--accent); text-transform: uppercase; letter-spacing: .07em; }
@@ -214,7 +216,7 @@ em { color: var(--accent); font-style: normal; }
   .hero-title-line + .hero-title-line { animation-delay: .21s; }
   .hero-deck { animation-delay: .27s; }
   .hero-actions { animation-delay: .34s; }
-  .hero-visual { animation: enter .85s .13s var(--ease) both; }
+  .hero-visual { animation: enter .85s .13s var(--ease) backwards; }
   @keyframes enter {
     from { opacity: .6; transform: translateY(.75rem); }
     to { opacity: 1; transform: translateY(0); }
