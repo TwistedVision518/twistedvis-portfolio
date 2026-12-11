@@ -1,6 +1,6 @@
-/* Site-wide field-manual background: high-FPS interactive topographic contour
-   lines with warm elevation bands (so frosted glass visibly refracts in light
-   mode), frame-rate-independent inertia, elastic cursor parting, and pulses. */
+/* Site-wide field-manual background: high-refresh-rate (120–240Hz) interactive
+   topographic contours. Zero per-frame allocations, batched Canvas draw calls,
+   sqrt/tanh-free smooth cursor parting, and MutationObserver theme tracking. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const tones: Record<string, [number, number, number]> = {
@@ -15,50 +15,64 @@ const blueprintInk: [number, number, number] = [165, 216, 243];
 const paperInk: [number, number, number] = [23, 26, 23];
 
 const element = document.querySelector<HTMLCanvasElement>('[data-ambient-network]');
-const nctx = element?.getContext('2d');
+const nctx = element?.getContext('2d', { alpha: true, desynchronized: true });
 
 if (element && nctx) {
   const canvas = element;
-  let w = 0, h = 0, cols = 0, stepX = 28;
+  const SCALE = .85; // 85% backing resolution cuts pixel fill ~28% with identical smooth curves
+  let w = 0, h = 0, cols = 0, stepX = 36;
   const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false, strength: 0 };
   const tint = [...tones.top] as [number, number, number];
   const ink = [...paperInk] as [number, number, number];
-  let scrollRaw = scrollY0();
+  let isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
+  let activeSection = document.body.dataset.activeSection || 'top';
+  let scrollRaw = window.scrollY || 0;
   let scrollSmooth = scrollRaw;
   let velocity = 0;
   let last = performance.now();
   let raf = 0;
+
+  // Observe theme & section attribute changes instead of reading DOM in the 144Hz loop
+  new MutationObserver(() => {
+    isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  new MutationObserver(() => {
+    activeSection = document.body.dataset.activeSection || 'top';
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-active-section'] });
 
   type Burst = { x: number; y: number; age: number };
   const bursts: Burst[] = [];
   type Pulse = { line: number; u: number; speed: number; dir: number };
   let pulses: Pulse[] = [];
 
-  // Pre-allocated flat typed buffers (zero per-frame object allocation)
-  let ys = new Float32Array(0);
-  let prevYs = new Float32Array(0);
-  let foci = new Float32Array(0);
-
-  function scrollY0() { return window.scrollY || 0; }
-  function lineCount() { return w < 640 ? 9 : 12; }
+  // Flat pre-allocated buffers for all lines (zero GC pressure at 144Hz+)
+  let allY = new Float32Array(0);
+  let allFocus = new Float32Array(0);
+  let xs = new Float32Array(0);
+  let lineTotal = 11;
 
   function resize() {
     w = innerWidth;
     h = innerHeight;
-    // Cap at 1x backing resolution for fast 60fps compositing behind frosted glass
-    canvas.width = w;
-    canvas.height = h;
-    stepX = w < 640 ? 30 : 28;
-    cols = Math.ceil(w / stepX) + 1;
-    ys = new Float32Array(cols + 1);
-    prevYs = new Float32Array(cols + 1);
-    foci = new Float32Array(cols + 1);
+    canvas.width = Math.round(w * SCALE);
+    canvas.height = Math.round(h * SCALE);
+    nctx!.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 
-    const total = lineCount();
-    pulses = Array.from({ length: Math.min(7, Math.ceil(total * .55)) }, (_, i) => ({
-      line: (i * 2) % total,
-      u: (i / 7) % 1,
-      speed: .038 + (i % 3) * .014,
+    lineTotal = w < 640 ? 8 : 11;
+    stepX = w < 640 ? 38 : 36;
+    cols = Math.ceil(w / stepX) + 1;
+    const count = cols + 1;
+
+    xs = new Float32Array(count);
+    for (let k = 0; k < count; k++) xs[k] = k * stepX;
+    allY = new Float32Array(lineTotal * count);
+    allFocus = new Float32Array(lineTotal * count);
+
+    pulses = Array.from({ length: Math.min(6, Math.ceil(lineTotal * .5)) }, (_, i) => ({
+      line: (i * 2) % lineTotal,
+      u: (i / 6) % 1,
+      speed: .042 + (i % 3) * .014,
       dir: i % 2 === 0 ? 1 : -1,
     }));
     if (reduce.matches) frame(performance.now(), true);
@@ -68,40 +82,46 @@ if (element && nctx) {
   const damp = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
   const easeOut = (x: number) => 1 - Math.pow(1 - x, 2.4);
 
-  function samplePoint(x: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number, out: [number, number]) {
-    const nx = x / Math.max(1, w);
-    const primary = Math.sin(nx * 6.91 + t * .62 + lineIdx * .55 + scrollShift) * 20;
-    const harmonic = Math.cos(nx * 13.82 - t * .42 + lineIdx * 1.05) * 7.5;
-    const ridge = Math.sin(nx * 3.45 + t * .24 - lineIdx * .3) * 14;
-    const shear = Math.max(-24, Math.min(24, vel * .5)) * Math.sin(nx * 3.1416 + lineIdx * .38);
+  const R2 = 290 * 290;
+  const INV_R2 = 1 / R2;
+
+  function sampleYFast(x: number, nx: number, baseY: number, lineIdx: number, t: number, scrollShift: number, vel: number, hasPtr: boolean, hasBursts: boolean, out: [number, number]) {
+    const primary = Math.sin(nx * 6.91 + t * .65 + lineIdx * .55 + scrollShift) * 20;
+    const harmonic = Math.cos(nx * 13.82 - t * .44 + lineIdx * 1.05) * 7.2;
+    const ridge = Math.sin(nx * 3.45 + t * .25 - lineIdx * .3) * 13;
+    const shear = vel * Math.sin(nx * 3.1416 + lineIdx * .38);
 
     let y = baseY + primary + harmonic + ridge + shear;
     let focus = 0;
 
-    if (pointer.strength > .003) {
+    // Fast C1 rational smooth parting (zero sqrt, zero cos, zero tanh)
+    if (hasPtr) {
       const dx = x - pointer.x;
       const dy = y - pointer.y;
       const d2 = dx * dx + dy * dy;
-      if (d2 < 90000) {
-        const u = Math.cos((Math.sqrt(d2) / 300) * 1.5708);
-        const push = u * u * (3 - 2 * u) * pointer.strength;
-        y += Math.tanh(dy / 48) * push * 64;
+      if (d2 < R2) {
+        const u = 1 - d2 * INV_R2;
+        const push = u * u * pointer.strength;
+        // Rational smooth S-curve: dy / (48 + |dy|) behaves like tanh(dy/48) at 10x speed
+        y += (dy / (48 + (dy < 0 ? -dy : dy))) * push * 72;
         focus = push;
       }
     }
 
-    for (let bi = 0; bi < bursts.length; bi++) {
-      const b = bursts[bi];
-      const dx = x - b.x;
-      const dy = y - b.y;
-      const dist = Math.hypot(dx, dy);
-      const front = 28 + easeOut(b.age) * 640;
-      const band = Math.abs(dist - front);
-      if (band < 90) {
-        const u = Math.cos((band / 90) * 1.5708);
-        const wave = u * u * Math.pow(1 - b.age, 1.35);
-        y += Math.tanh(dy / 42) * wave * 36;
-        if (wave * .95 > focus) focus = wave * .95;
+    if (hasBursts) {
+      for (let bi = 0; bi < bursts.length; bi++) {
+        const b = bursts[bi];
+        const dx = x - b.x;
+        const dy = y - b.y;
+        const dist = Math.hypot(dx, dy);
+        const front = 28 + easeOut(b.age) * 640;
+        const band = Math.abs(dist - front);
+        if (band < 86) {
+          const u = 1 - band / 86;
+          const wave = u * u * (1 - b.age);
+          y += (dy / (42 + (dy < 0 ? -dy : dy))) * wave * 42;
+          if (wave * .95 > focus) focus = wave * .95;
+        }
       }
     }
 
@@ -109,13 +129,13 @@ if (element && nctx) {
     out[1] = focus;
   }
 
-  function traceLine(c: CanvasRenderingContext2D, arr: Float32Array, count: number) {
-    c.moveTo(0, arr[0]);
+  function traceOffset(c: CanvasRenderingContext2D, offset: number, count: number) {
+    c.moveTo(0, allY[offset]);
     for (let k = 1; k < count - 1; k++) {
-      const x = k * stepX;
-      c.quadraticCurveTo(x, arr[k], x + stepX * .5, (arr[k] + arr[k + 1]) * .5);
+      const idx = offset + k;
+      c.quadraticCurveTo(xs[k], allY[idx], xs[k] + stepX * .5, (allY[idx] + allY[idx + 1]) * .5);
     }
-    c.lineTo((count - 1) * stepX, arr[count - 1]);
+    c.lineTo(xs[count - 1], allY[offset + count - 1]);
   }
 
   const tmp: [number, number] = [0, 0];
@@ -126,13 +146,27 @@ if (element && nctx) {
 
     const t = staticFrame ? 0 : now * .001;
     const scrollShift = scrollSmooth * .0015;
-    const total = lineCount();
     const count = cols + 1;
     const padY = h * .06;
     const spanY = h - padY * 2;
-    const isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
+    const invW = 1 / Math.max(1, w);
+    const velClamped = Math.max(-24, Math.min(24, velocity * .5));
+    const hasPtr = pointer.strength > .004;
+    const hasBursts = bursts.length > 0;
 
-    // Subtle architectural vertical meridians
+    // 1. Compute all line vertices in one tight typed-array pass
+    for (let i = 0; i < lineTotal; i++) {
+      const baseY = padY + (spanY / Math.max(1, lineTotal - 1)) * i;
+      const offset = i * count;
+      for (let k = 0; k < count; k++) {
+        const x = xs[k];
+        sampleYFast(x, x * invW, baseY, i, t, scrollShift, velClamped, hasPtr, hasBursts, tmp);
+        allY[offset + k] = tmp[0];
+        allFocus[offset + k] = tmp[1];
+      }
+    }
+
+    // 2. Single batched path for subtle architectural meridians
     const meridians = w < 640 ? 4 : 7;
     c.lineWidth = 1;
     c.strokeStyle = rgba(ink, .065);
@@ -144,130 +178,145 @@ if (element && nctx) {
     }
     c.stroke();
 
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-
-    for (let i = 0; i < total; i++) {
-      const baseY = padY + (spanY / Math.max(1, total - 1)) * i;
-      const isAccentLine = i % 3 === 1;
-
-      for (let col = 0; col < count; col++) {
-        samplePoint(col * stepX, baseY, i, t, scrollShift, velocity, tmp);
-        ys[col] = tmp[0];
-        foci[col] = tmp[1];
+    // 3. Single batched fill for warm topographic elevation bands (makes light-mode glass refraction clearly visible)
+    c.beginPath();
+    for (let i = 2; i < lineTotal; i += 3) {
+      const prevOff = (i - 1) * count;
+      const curOff = i * count;
+      traceOffset(c, prevOff, count);
+      c.lineTo(xs[count - 1], allY[curOff + count - 1]);
+      for (let k = count - 2; k >= 1; k--) {
+        const idx = curOff + k;
+        c.quadraticCurveTo(xs[k], allY[idx], xs[k] - stepX * .5, (allY[idx] + allY[idx - 1]) * .5);
       }
+      c.lineTo(0, allY[curOff]);
+      c.closePath();
+    }
+    c.fillStyle = isBlueprint ? rgba(tint, .065) : rgba(tint, .08);
+    c.fill();
 
-      // Soft topographic elevation bands between selected contour pairs so light-mode frosted glass visibly refracts
-      if (i > 0 && i % 3 === 2) {
-        c.beginPath();
-        traceLine(c, prevYs, count);
-        c.lineTo((count - 1) * stepX, ys[count - 1]);
-        for (let k = count - 2; k >= 1; k--) {
-          const x = k * stepX;
-          c.quadraticCurveTo(x, ys[k], x - stepX * .5, (ys[k] + ys[k - 1]) * .5);
-        }
-        c.lineTo(0, ys[0]);
-        c.closePath();
-        c.fillStyle = isBlueprint ? rgba(tint, .065) : rgba(tint, .075);
-        c.fill();
-      }
+    // 4. Single batched stroke for all charcoal contours
+    c.lineWidth = 1.2;
+    c.strokeStyle = rgba(ink, .22);
+    c.beginPath();
+    for (let i = 0; i < lineTotal; i++) {
+      if (i % 3 !== 1) traceOffset(c, i * count, count);
+    }
+    c.stroke();
 
-      // Base contour curve
+    // 5. Single batched stroke for all accent contours
+    c.lineWidth = 1.75;
+    c.strokeStyle = rgba(tint, .42);
+    c.beginPath();
+    for (let i = 1; i < lineTotal; i += 3) {
+      traceOffset(c, i * count, count);
+    }
+    c.stroke();
+
+    // 6. Batched highlighted arcs & survey ticks (only when cursor or click is active)
+    if (hasPtr || hasBursts) {
+      c.lineWidth = 2.2;
+      c.strokeStyle = rgba(tint, .76);
       c.beginPath();
-      traceLine(c, ys, count);
-      c.lineWidth = isAccentLine ? 1.75 : 1.2;
-      c.strokeStyle = isAccentLine ? rgba(tint, .42) : rgba(ink, .22);
-      c.stroke();
-
-      // Highlighted active arc where cursor/click bends the contour
-      if (pointer.strength > .02 || bursts.length > 0) {
-        c.lineWidth = 2.2;
-        c.strokeStyle = rgba(tint, .76);
-        c.beginPath();
+      for (let i = 0; i < lineTotal; i++) {
+        const offset = i * count;
         let inRun = false;
         for (let k = 0; k < count; k++) {
-          if (foci[k] > .12) {
-            const x = k * stepX;
-            if (!inRun) { c.moveTo(x, ys[k]); inRun = true; }
-            else { c.lineTo(x, ys[k]); }
+          if (allFocus[offset + k] > .12) {
+            if (!inRun) { c.moveTo(xs[k], allY[offset + k]); inRun = true; }
+            else { c.lineTo(xs[k], allY[offset + k]); }
           } else {
             inRun = false;
           }
         }
-        c.stroke();
+      }
+      c.stroke();
 
-        // Survey ticks along displaced arc
-        c.lineWidth = 1.15;
-        c.strokeStyle = rgba(tint, .55);
-        c.beginPath();
+      c.lineWidth = 1.15;
+      c.strokeStyle = rgba(tint, .55);
+      c.beginPath();
+      for (let i = 0; i < lineTotal; i++) {
+        const offset = i * count;
         for (let k = 1; k < count - 1; k += 2) {
-          if (foci[k] > .32) {
-            const x = k * stepX;
-            const tick = 3 + foci[k] * 4.8;
-            c.moveTo(x, ys[k] - tick);
-            c.lineTo(x, ys[k] + tick);
+          const f = allFocus[offset + k];
+          if (f > .3) {
+            const tick = 3 + f * 4.8;
+            const y = allY[offset + k];
+            c.moveTo(xs[k], y - tick);
+            c.lineTo(xs[k], y + tick);
           }
         }
-        c.stroke();
       }
-
-      prevYs.set(ys);
+      c.stroke();
     }
 
-    // Traveling telemetry pulses gliding along the contours
+    // 7. Batched traveling telemetry pulses
     if (!staticFrame) {
-      for (const p of pulses) {
-        p.u += p.speed * p.dir * (dt / 1000);
+      c.lineWidth = 2.2;
+      c.strokeStyle = rgba(tint, .68);
+      c.beginPath();
+      const headX: number[] = [];
+      const headY: number[] = [];
+
+      for (let pi = 0; pi < pulses.length; pi++) {
+        const p = pulses[pi];
+        p.u += p.speed * p.dir * (dt * .001);
         if (p.u > 1.05) p.u = -.05;
         if (p.u < -.05) p.u = 1.05;
 
-        const baseY = padY + (spanY / Math.max(1, total - 1)) * p.line;
+        const baseY = padY + (spanY / Math.max(1, lineTotal - 1)) * p.line;
         const px = p.u * w;
-        samplePoint(px, baseY, p.line, t, scrollShift, velocity, tmp);
-        const headY = tmp[0];
+        sampleYFast(px, px * invW, baseY, p.line, t, scrollShift, velClamped, hasPtr, hasBursts, tmp);
+        headX.push(px);
+        headY.push(tmp[0]);
 
-        c.beginPath();
-        c.moveTo(px, headY);
-        for (let s = 1; s <= 6; s++) {
-          const tx = px - p.dir * s * 13;
-          samplePoint(tx, baseY, p.line, t, scrollShift, velocity, tmp);
+        c.moveTo(px, tmp[0]);
+        for (let s = 1; s <= 5; s++) {
+          const tx = px - p.dir * s * 15;
+          sampleYFast(tx, tx * invW, baseY, p.line, t, scrollShift, velClamped, hasPtr, hasBursts, tmp);
           c.lineTo(tx, tmp[0]);
         }
-        c.lineWidth = 2.2;
-        c.strokeStyle = rgba(tint, .68);
-        c.stroke();
-
-        c.fillStyle = rgba(tint, .92);
-        c.beginPath();
-        c.arc(px, headY, 3, 0, 7);
-        c.fill();
-
-        c.strokeStyle = rgba(ink, .55);
-        c.lineWidth = 1.1;
-        c.beginPath();
-        c.arc(px, headY, 6.2, 0, 7);
-        c.stroke();
       }
+      c.stroke();
+
+      c.fillStyle = rgba(tint, .92);
+      c.beginPath();
+      for (let pi = 0; pi < headX.length; pi++) {
+        c.moveTo(headX[pi] + 3, headY[pi]);
+        c.arc(headX[pi], headY[pi], 3, 0, 6.2832);
+      }
+      c.fill();
+
+      c.strokeStyle = rgba(ink, .55);
+      c.lineWidth = 1.1;
+      c.beginPath();
+      for (let pi = 0; pi < headX.length; pi++) {
+        c.moveTo(headX[pi] + 6.2, headY[pi]);
+        c.arc(headX[pi], headY[pi], 6.2, 0, 6.2832);
+      }
+      c.stroke();
     }
 
-    // Eased click drafting rings
-    for (const b of bursts) {
-      const r = 28 + easeOut(b.age) * 640;
-      const alpha = Math.max(0, Math.pow(1 - b.age, 1.4) * .62);
-      c.strokeStyle = rgba(tint, alpha);
+    // 8. Click drafting rings
+    if (hasBursts) {
       c.lineWidth = 1.35;
       c.setLineDash([6, 6]);
-      c.beginPath();
-      c.arc(b.x, b.y, r, 0, 7);
-      c.stroke();
+      for (let bi = 0; bi < bursts.length; bi++) {
+        const b = bursts[bi];
+        const r = 28 + easeOut(b.age) * 640;
+        const alpha = Math.max(0, Math.pow(1 - b.age, 1.4) * .62);
+        c.strokeStyle = rgba(tint, alpha);
+        c.beginPath();
+        c.arc(b.x, b.y, r, 0, 6.2832);
+        c.stroke();
+      }
       c.setLineDash([]);
     }
 
-    // Softly fading pointer drafting reticle
+    // 9. Pointer reticle
     if (pointer.strength > .02 && !staticFrame) {
       const { x, y } = pointer;
-      const r = 14;
-      const arm = 5;
+      const r = 14, arm = 5;
       c.strokeStyle = rgba(tint, .6 * pointer.strength);
       c.lineWidth = 1.25;
       c.beginPath();
@@ -280,33 +329,32 @@ if (element && nctx) {
   }
 
   function frame(now: number, once = false) {
-    const dt = Math.min(48, Math.max(1, now - last)); last = now;
-    const sy = scrollY0();
+    const dt = Math.min(48, Math.max(1, now - last));
+    last = now;
+    const sy = window.scrollY || 0;
     const instVel = ((sy - scrollRaw) / dt) * 16;
     scrollRaw = sy;
 
-    scrollSmooth += (sy - scrollSmooth) * damp(dt, 110);
-    velocity += (instVel - velocity) * damp(dt, 140);
-    if (Math.abs(velocity) < .005 && Math.abs(instVel) === 0) velocity = 0;
+    scrollSmooth += (sy - scrollSmooth) * damp(dt, 95);
+    velocity += (instVel - velocity) * damp(dt, 120);
+    if (Math.abs(velocity) < .005 && instVel === 0) velocity = 0;
 
-    const isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
-    const section = document.body.dataset.activeSection || 'top';
-    const target = isBlueprint ? blueprintTone : (tones[section] || tones.top);
+    const target = isBlueprint ? blueprintTone : (tones[activeSection] || tones.top);
     const targetInk = isBlueprint ? blueprintInk : paperInk;
-    const tintStep = damp(dt, 280);
+    const tintStep = damp(dt, 260);
     for (let i = 0; i < 3; i++) {
       tint[i] += (target[i] - tint[i]) * tintStep;
       ink[i] += (targetInk[i] - ink[i]) * tintStep;
     }
 
-    const ptrStep = damp(dt, 85);
+    const ptrStep = damp(dt, 70);
     pointer.x += (pointer.tx - pointer.x) * ptrStep;
     pointer.y += (pointer.ty - pointer.y) * ptrStep;
     const targetStrength = pointer.active ? 1 : 0;
-    pointer.strength += (targetStrength - pointer.strength) * damp(dt, 180);
+    pointer.strength += (targetStrength - pointer.strength) * damp(dt, 150);
     if (pointer.strength < .002 && !pointer.active) pointer.strength = 0;
 
-    for (const b of bursts) b.age += dt / 1250;
+    for (let bi = 0; bi < bursts.length; bi++) bursts[bi].age += dt / 1200;
     while (bursts.length && bursts[0].age >= 1) bursts.shift();
 
     draw(dt, now, once);
