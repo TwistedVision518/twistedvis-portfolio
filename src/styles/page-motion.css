@@ -18,7 +18,7 @@ body[data-active-section="contact"] { --section-signal: #9a431b; }
   margin-left: auto;
   place-items: center;
   border: 1px solid var(--line);
-
+  border-radius: var(--radius-sm);
   color: var(--signal);
   font-size: 1.15rem;
   transition: border-color 240ms, background 240ms;
@@ -39,7 +39,7 @@ body[data-active-section="contact"] { --section-signal: #9a431b; }
   height: 2rem;
   place-items: center;
   border: 1px solid var(--line);
-
+  border-radius: var(--radius-sm);
   color: var(--section-signal);
   font-size: 1rem;
   transition: transform 260ms var(--ease), border-color 200ms;

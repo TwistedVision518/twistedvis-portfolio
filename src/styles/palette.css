@@ -9,4 +9,7 @@
   --signal: #a23818;
   --forest: #27342b;
   --font-editorial: Georgia, 'Times New Roman', serif;
+  --radius-sm: .3rem;
+  --radius-md: .55rem;
+  --radius-lg: .8rem;
 }

@@ -366,6 +366,7 @@ const initialTool = initialGroup.tools[0];
     margin-top: clamp(1.4rem, 4vw, 3rem);
     overflow: clip;
     border: 1px solid var(--board);
+    border-radius: var(--radius-md);
     background:
       linear-gradient(var(--board-grid) 1px, transparent 1px) center / 1.2rem 1.2rem,
       linear-gradient(90deg, var(--board-grid) 1px, transparent 1px) center / 1.2rem 1.2rem,
@@ -440,6 +441,7 @@ const initialTool = initialGroup.tools[0];
     padding: clamp(1.2rem, 3.4vw, 2.55rem);
     border: 1px solid var(--line);
     border-block-start: 2px solid var(--paper);
+    border-radius: var(--radius-md);
     background: var(--surface);
   }
 
@@ -483,6 +485,7 @@ const initialTool = initialGroup.tools[0];
     gap: .55rem;
     padding: .45rem .68rem;
     border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--paper);
     background: var(--surface);
     font: .73rem/1.25 var(--mono);
@@ -532,6 +535,7 @@ const initialTool = initialGroup.tools[0];
     margin-top: clamp(1.4rem, 3.2vw, 2.5rem);
     padding: clamp(1rem, 2.4vw, 1.5rem) clamp(1.1rem, 2.6vw, 1.75rem);
     border: 1px solid var(--forest);
+    border-radius: var(--radius-md);
     background: var(--forest);
     color: var(--surface);
   }
@@ -585,6 +589,7 @@ const initialTool = initialGroup.tools[0];
     min-height: 2.75rem;
     padding: .5rem .85rem;
     border: 1px solid #ff936b88;
+    border-radius: var(--radius-sm);
     color: var(--surface);
     background: #1d2820;
     font: .76rem/1.3 var(--mono);
@@ -617,6 +622,7 @@ const initialTool = initialGroup.tools[0];
     padding: clamp(1.1rem, 2.6vw, 1.85rem);
     border: 1px solid var(--line);
     border-block-start: 2px solid var(--module-tone);
+    border-radius: var(--radius-md);
     background: var(--surface);
     transition: border-color .25s, background-color .25s;
   }
@@ -692,6 +698,7 @@ const initialTool = initialGroup.tools[0];
     min-height: 2.5rem;
     padding: .42rem .72rem;
     border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--paper);
     background: var(--ink);
     font: .75rem/1.25 var(--mono);

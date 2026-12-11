@@ -284,6 +284,8 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
     --trace-muted: #c5ccbd;
     --tone: #ffab81;
     border: 1px solid var(--forest);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
     background: var(--forest);
     color: var(--surface);
   }
@@ -411,8 +413,8 @@ const targets = [[55, 32], [43, 57], [37, 73], [33, 18], [76, 32], [67, 46], [80
   }
   .device-scrub-track input::-webkit-slider-runnable-track { height: .85rem; background: transparent; }
   .device-scrub-track input::-moz-range-track { height: .85rem; background: transparent; }
-  .device-scrub-track input::-webkit-slider-thumb { appearance: none; width: .85rem; height: .85rem; border: 2px solid var(--forest); background: currentColor; }
-  .device-scrub-track input::-moz-range-thumb { width: .65rem; height: .65rem; border: 2px solid var(--forest); border-radius: 0; background: currentColor; }
+  .device-scrub-track input::-webkit-slider-thumb { appearance: none; width: .85rem; height: .85rem; border: 2px solid var(--forest); border-radius: 3px; background: currentColor; }
+  .device-scrub-track input::-moz-range-thumb { width: .65rem; height: .65rem; border: 2px solid var(--forest); border-radius: 3px; background: currentColor; }
 
   .device-grid-labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .device-grid-labels button {

@@ -43,6 +43,7 @@
   min-height: 2.75rem;
   padding: .4rem .7rem;
   border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   color: var(--paper);
   background: transparent;
   font-size: .81rem;
@@ -114,6 +115,7 @@
   min-height: 2.75rem;
   gap: .65rem;
   padding: .42rem .45rem;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-size: .88rem;
   font-weight: 550;
@@ -191,6 +193,7 @@
 .work-item--lead {
   padding: clamp(1.1rem, 2.6vw, 2.4rem);
   border-block-start-color: var(--paper);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
@@ -270,6 +273,7 @@
   gap: .28rem;
   padding-inline: .7rem;
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-size: .84rem;
   font-weight: 550;
 }
