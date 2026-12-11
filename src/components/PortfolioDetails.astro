@@ -27,25 +27,25 @@ const toolGroups: ToolGroup[] = [
     tools: [
       {
         label: 'Android platform',
-        note: 'Framework-level fixes for UDFPS behavior, haptics, and display transitions.',
+        note: 'Framework, SystemUI (Compose), Launcher3, and Dialer (VoIP/SIP) engineering for Nothing Phone (2a).',
         project: 'Aerodactyl bring-up',
         href: '#aerodactyl-bring-up',
       },
       {
         label: 'AOSP & custom ROMs',
-        note: 'Maintained device builds and interactive release handoffs for people flashing builds.',
+        note: '10+ official Lunaris-AOSP OTA releases and interactive release hubs supporting 2,000+ users.',
         project: 'Project Aerodactyl',
         href: '#aerodactyl-release',
       },
       {
-        label: 'Device trees',
-        note: 'Hardware configuration, powerhint tuning for smoother blur, and charging control fixes.',
+        label: 'Device trees & SEPolicy',
+        note: 'Hardware bring-up, ADPF/PM-QoS powerhint, 120Hz SurfaceFlinger pacing, and MediaTek UDFPS fixes.',
         project: 'Aerodactyl bring-up',
         href: '#aerodactyl-bring-up',
       },
       {
         label: 'Kernel bring-up',
-        note: 'Kernel tree maintenance and low-level hardware integration across the build path.',
+        note: 'Kernel tree maintenance, charging control, and low-level hardware integration across the build path.',
         project: 'Aerodactyl bring-up',
         href: '#aerodactyl-bring-up',
       },
@@ -55,25 +55,31 @@ const toolGroups: ToolGroup[] = [
     code: '02',
     layer: 'OS & defense',
     name: 'Systems & security',
-    summary: 'Repeatable Linux provisioning paired with live packet inspection and threat analysis.',
+    summary: 'Arch Linux & Hyprland/QML desktop tooling paired with live packet inspection and threat analysis.',
     tone: 'mint',
-    refs: 'L.I.E.S. · Odysee',
+    refs: 'L.I.E.S. · Odysee · omarchy-dots',
     tools: [
       {
-        label: 'Linux systems',
-        note: 'Automated Arch Linux desktop, network, audio, Bluetooth, and printer setup.',
+        label: 'Linux & Hyprland',
+        note: 'Automated Arch Linux provisioning, Wayland/Hyprland setups, and custom Omarchy desktop configs.',
+        project: 'Odysee',
+        href: '#odysee',
+      },
+      {
+        label: 'QML (Qt Quick) & Lua',
+        note: 'Custom Omarchy shell widgets (omarchy-dots) and upstream PR #11663 per-app startup controls.',
         project: 'Odysee',
         href: '#odysee',
       },
       {
         label: 'Cybersecurity',
-        note: 'Real-time packet inspection, threat indicators, connection mapping, and PCAP export.',
+        note: 'Real-time packet inspection with Scapy, threat indicators, connection mapping, and PCAP export.',
         project: 'L.I.E.S.',
         href: '#lies',
       },
       {
-        label: 'Shell scripting',
-        note: 'Repeatable install scripts that turn multi-step system bring-up into a single flow.',
+        label: 'Bash / Shell & Make',
+        note: 'Repeatable install flows, AOSP/Soong Makefiles, and zero-friction Linux bring-up scripts.',
         project: 'Odysee',
         href: '#odysee',
       },
@@ -83,25 +89,31 @@ const toolGroups: ToolGroup[] = [
     code: '03',
     layer: 'Runtime & interface',
     name: 'Languages & frameworks',
-    summary: 'Systems code close to the machine connected to clear web and CLI interfaces.',
+    summary: 'Systems code close to the machine connected to clear web, GPU-shader, and CLI interfaces.',
     tone: 'accent',
     refs: 'Project Aerodactyl · Zenny · TradingBot',
     tools: [
       {
-        label: 'C / C++ / Java',
-        note: 'Native Android framework, kernel, and system-layer contributions across device repos.',
+        label: 'C / C++ / Java / Kotlin',
+        note: 'Native Android framework, AIDL/HALs, Jetpack Compose SystemUI, and device-tree contributions.',
         project: 'Aerodactyl bring-up',
         href: '#aerodactyl-bring-up',
       },
       {
-        label: 'Kotlin / Python',
-        note: 'Android components, Flask + Scapy analysis backends, and zero-dependency CLI tooling.',
+        label: 'Python & SQL',
+        note: 'Flask + Scapy analysis backends, zero-dependency REST CLI bots, and structured data stores.',
         project: 'TradingBot',
         href: '#tradingbot',
       },
       {
         label: 'TypeScript / React',
-        note: 'Interactive ROM release hubs, real-time traffic dashboards, and AI product surfaces.',
+        note: 'Interactive ROM release hubs, Next.js AI surfaces, and real-time traffic dashboards.',
+        project: 'Project Aerodactyl',
+        href: '#aerodactyl-release',
+      },
+      {
+        label: 'Astro & WebGL / GLSL',
+        note: 'Static-first Astro architecture with pure-GPU WebGL fragment shaders and 120–240Hz motion.',
         project: 'Project Aerodactyl',
         href: '#aerodactyl-release',
       },
@@ -111,19 +123,25 @@ const toolGroups: ToolGroup[] = [
     code: '04',
     layer: 'Source & delivery',
     name: 'Source & deployment',
-    summary: 'Public version control, clean release notes, and fast static production handoffs.',
+    summary: 'Public version control, automated browser testing, and fast static production handoffs.',
     tone: 'amber',
-    refs: 'Project Aerodactyl · GitHub',
+    refs: 'Project Aerodactyl · GitHub · Netlify',
     tools: [
       {
         label: 'Git & GitHub',
-        note: 'Public source repositories, device-tree history, and maintainer release documentation.',
+        note: '50+ public repos, LunarisPacman org maintenance, upstream PRs, and OTA release changelogs.',
         project: 'Aerodactyl bring-up',
         href: '#aerodactyl-bring-up',
       },
       {
+        label: 'Playwright E2E',
+        note: 'Automated Chromium verification across desktop/mobile viewports, keyboard flows, and A4 PDF export.',
+        project: 'Project Aerodactyl',
+        href: '#aerodactyl-release',
+      },
+      {
         label: 'Netlify',
-        note: 'Static production hosting for interactive release hubs, web apps, and this portfolio.',
+        note: 'Static production hosting with immutable asset caching for release hubs, web apps, and this portfolio.',
         project: 'Project Aerodactyl',
         href: '#aerodactyl-release',
       },
@@ -131,6 +149,7 @@ const toolGroups: ToolGroup[] = [
   },
 ];
 
+const totalTools = toolGroups.reduce((sum, group) => sum + group.tools.length, 0);
 const initialGroup = toolGroups[0];
 const initialTool = initialGroup.tools[0];
 ---
@@ -149,7 +168,7 @@ const initialTool = initialGroup.tools[0];
     </div>
 
     <div class="profile-notes" data-reveal>
-      <p>I’m Pranav, a final-year BCA student specialising in Cyber Security at Symbiosis SICSR, Pune.</p>
+      <p>I’m Pranav, a final-year BCA (Honors) student specialising in Cyber Security at Symbiosis SICSR, Pune.</p>
       <p>I care about the last 5%: the smoother animation, the clearer release note, the script that gets someone from zero to working.</p>
       <div class="profile-links">
         <p>I maintain Android device work with</p>
@@ -161,7 +180,7 @@ const initialTool = initialGroup.tools[0];
       </div>
 
       <dl class="profile-education">
-        <div><dt>2023–2026</dt><dd>Symbiosis SICSR · BCA Cyber Security</dd></div>
+        <div><dt>2023–2026</dt><dd>Symbiosis SICSR · BCA (Honors) Cyber Security</dd></div>
         <div><dt>School</dt><dd>Delhi Public School Bangalore East</dd></div>
       </dl>
     </div>
@@ -180,7 +199,7 @@ const initialTool = initialGroup.tools[0];
   <div class="stack-bench" data-stack-bench data-reveal>
     <div class="stack-bench-meta">
       <span class="stack-bench-layer" data-bench-layer>Layer {initialGroup.code} / {initialGroup.name}</span>
-      <span class="stack-bench-count">12 tools · 4 layers</span>
+      <span class="stack-bench-count">{totalTools} tools · {toolGroups.length} layers</span>
     </div>
     <div class="stack-bench-body">
       <div class="stack-bench-copy">

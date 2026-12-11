@@ -100,7 +100,10 @@ const languages = ['English', 'Hindi', 'Malayalam', 'Japanese'];
     <main class="resume-page">
       <header class="resume-header">
         <a class="back-link" href="/">← back to twistedvis</a>
-        <button type="button" onclick="window.print()">print / save PDF ↗</button>
+        <div class="resume-header-actions">
+          <a class="pdf-download" href="/Pranav_Praveen_Resume_V4.pdf" download>download PDF ↓</a>
+          <button type="button" onclick="window.print()">print / save PDF ↗</button>
+        </div>
       </header>
 
       <section class="resume-intro" id="resume-content" aria-labelledby="resume-title" tabindex="-1">
@@ -288,8 +291,12 @@ const languages = ['English', 'Hindi', 'Malayalam', 'Japanese'];
   :global(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
   .skip-link { position: fixed; z-index: 4; inset-block-start: .65rem; inset-inline-start: .65rem; padding: .65rem .9rem; color: var(--ink); background: var(--signal); transform: translateY(-150%); }
   .skip-link:focus { transform: none; }
-  .resume-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); font: .68rem ui-monospace, Consolas, monospace; text-transform: uppercase; }
+  .resume-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); font: .68rem ui-monospace, Consolas, monospace; text-transform: uppercase; }
+  .resume-header-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
   .back-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); }
+  .pdf-download { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--paper); background: var(--glass-bg); backdrop-filter: var(--glass-blur); font-size: .65rem; text-transform: uppercase; transition: border-color .22s, color .22s, transform .22s cubic-bezier(.16, 1, .3, 1); }
+  .pdf-download:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .pdf-download:active { transform: translateY(1px) scale(.97); }
   .resume-header button { min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--ink); background: var(--accent); cursor: pointer; font-size: .65rem; text-transform: uppercase; transition: background-color .22s, transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .22s; }
   .resume-header button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 22, 18, .16); }
   .resume-header button:active { transform: translateY(1px) scale(.97); }
